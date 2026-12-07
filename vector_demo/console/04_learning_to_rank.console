@@ -1,0 +1,51 @@
+# ===== LEARNING TO RANK =====
+# Blocks 4a-4c run on this Serverless project. 4d-4e need a cluster that exposes PUT _ml/trained_models (ECH / self-managed).
+# Prerequisite once: python3 17_ltr_enrich.py   (adds units_sold + return_rate to products-jina from the orders data)
+
+# 4a. Baseline: the demo's hybrid retriever (BM25 + semantic, fused with RRF). Top 30 is the pool a ranker would reorder.
+GET products-jina/_search
+{ "size": 5, "_source": ["sku","name","subcategory","rating","units_sold","return_rate"],
+  "retriever": { "rrf": { "rank_window_size": 30, "retrievers": [
+    { "standard": { "query": { "match": { "description": "carry groceries on my bike" } } } },
+    { "standard": { "query": { "semantic": { "field": "description_semantic", "query": "carry groceries on my bike" } } } } ] } } }
+
+# 4b. Live, hand-weighted: same retriever, then a rescorer adds a boost from rating and units sold.
+#     0.002 and 0.03 were tuned by grid search on the training queries only (19_ltr_train_eval.py). It is a fixed blend, not a learned one.
+GET products-jina/_search
+{ "size": 5, "_source": ["sku","name","subcategory","rating","units_sold","return_rate"],
+  "retriever": { "rescorer": {
+    "retriever": { "rrf": { "rank_window_size": 30, "retrievers": [
+      { "standard": { "query": { "match": { "description": "carry groceries on my bike" } } } },
+      { "standard": { "query": { "semantic": { "field": "description_semantic", "query": "carry groceries on my bike" } } } } ] } },
+    "rescore": { "window_size": 30, "query": {
+      "rescore_query": { "function_score": { "query": { "match_all": {} }, "score_mode": "sum", "boost_mode": "replace",
+        "functions": [
+          { "field_value_factor": { "field": "units_sold", "modifier": "ln1p", "missing": 0 }, "weight": 0.002 },
+          { "field_value_factor": { "field": "rating", "missing": 0 }, "weight": 0.03 } ] } },
+      "query_weight": 1, "rescore_query_weight": 1, "score_mode": "total" } } } } }
+
+# 4c. Show why this project cannot host the learned model: the trained-model upload API is not exposed here.
+GET _ml/trained_models
+# -> 400 no handler found (Serverless). The learning_to_rank rescorer itself IS present: see the 404 from 4e when no model exists.
+
+# ---------- ECH / self-managed only below ----------
+# 4d. Upload the model (done by Eland, see 20_ltr_upload_eland.py). Eland issues PUT _ml/trained_models/demo-products-ltr with the
+#     compressed XGBoost tree ensemble and this inference_config (shown here for reading; do not paste a hand-built definition):
+#   "inference_config": { "learning_to_rank": { "feature_extractors": [
+#       { "query_extractor": { "feature_name": "bm25_description", "query": { "match": { "description": "{{query_text}}" } } } },
+#       { "query_extractor": { "feature_name": "bm25_name",        "query": { "match": { "name": "{{query_text}}" } } } },
+#       { "query_extractor": { "feature_name": "semantic_jina",    "query": { "semantic": { "field": "description_semantic", "query": "{{query_text}}" } } } },
+#       { "query_extractor": { "feature_name": "rating",           "query": { "function_score": { "query": { "match_all": {} }, "field_value_factor": { "field": "rating", "missing": 0 }, "boost_mode": "replace" } } } },
+#       { "query_extractor": { "feature_name": "price",            "query": { "function_score": { "query": { "match_all": {} }, "field_value_factor": { "field": "price", "missing": 0 }, "boost_mode": "replace" } } } },
+#       { "query_extractor": { "feature_name": "units_sold",       "query": { "function_score": { "query": { "match_all": {} }, "field_value_factor": { "field": "units_sold", "missing": 0 }, "boost_mode": "replace" } } } },
+#       { "query_extractor": { "feature_name": "return_rate",      "query": { "function_score": { "query": { "match_all": {} }, "field_value_factor": { "field": "return_rate", "missing": 0 }, "boost_mode": "replace" } } } } ] } }
+
+# 4e. Same retriever, with the learned model in the rescorer slot. On this Serverless project this returns
+#     404 resource_not_found_exception "Could not find trained model [demo-products-ltr]" because nothing can be uploaded.
+GET products-jina/_search
+{ "size": 5, "_source": ["sku","name","subcategory","rating","units_sold","return_rate"],
+  "retriever": { "rescorer": {
+    "retriever": { "rrf": { "rank_window_size": 30, "retrievers": [
+      { "standard": { "query": { "match": { "description": "carry groceries on my bike" } } } },
+      { "standard": { "query": { "semantic": { "field": "description_semantic", "query": "carry groceries on my bike" } } } } ] } },
+    "rescore": { "window_size": 30, "learning_to_rank": { "model_id": "demo-products-ltr", "params": { "query_text": "carry groceries on my bike" } } } } } }

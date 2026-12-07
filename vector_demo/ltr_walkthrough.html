@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning to Rank Walkthrough</title>
+<style>
+:root{--bg:#f3f5fa;--card:#ffffff;--ink:#0a1230;--mut:#3b4663;--line:#c9d1e3;--acc:#004f8f;--acc-ink:#ffffff;--teal:#00695f;--tealbg:#d2f2ec;--warn:#6b3200;--warnbg:#ffe9c2;--code:#0a1230;--codeink:#f7f9ff;--codeacc:#8fd0ff;--sel:#dbe9f8}
+:root[data-theme=dark]{--bg:#0a1230;--card:#111c44;--ink:#ffffff;--mut:#d3dbef;--line:#3d4d84;--acc:#8cc8ff;--acc-ink:#06102b;--teal:#8ff0df;--tealbg:#14504f;--warn:#ffd45c;--warnbg:#4a3a0a;--code:#050b20;--codeink:#ffffff;--codeacc:#8fd0ff;--sel:#1f3070}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.app{display:grid;grid-template-columns:290px 1fr;min-height:100vh}
+nav{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:20px 16px;border-right:1px solid var(--line);background:var(--card)}
+nav h1{font-size:17px;margin:0 0 2px}nav .sub{color:var(--mut);font-size:13px;margin-bottom:14px}
+.prog{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:14px}.prog i{display:block;height:100%;background:var(--teal);width:0;transition:width .25s}
+.stepbtn{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:9px 10px;border-radius:10px;cursor:pointer;font:inherit;font-size:14px}
+.stepbtn:hover{background:var(--sel)}.stepbtn.on{background:var(--sel);outline:2px solid var(--acc);font-weight:600}
+.num{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--sel);color:var(--ink);border:1px solid var(--mut);font-size:13px;font-weight:700}.stepbtn.on .num,.stepbtn.done .num{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.stepbtn small{display:block;color:var(--mut);font-size:13px}
+.tools{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+main{padding:28px clamp(16px,4vw,48px) 90px;max-width:1180px;width:100%}
+.kick{color:var(--teal);font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+h2{font-size:clamp(24px,3.2vw,34px);line-height:1.2;margin:4px 0 6px}
+.goal{color:var(--mut);font-size:17px;margin:0 0 18px;max-width:75ch}
+.panel{background:var(--card);border:1px solid var(--line);box-shadow:0 1px 2px rgba(10,18,48,.06);border-radius:14px;padding:16px 18px;margin:0 0 16px}
+.panel>h3{margin:0 0 10px;font-size:13.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.say{border-left:4px solid var(--teal)}.say p{margin:.3em 0;font-size:17px}
+.watch{background:var(--warnbg);border-color:transparent}.watch>h3{color:var(--warn)}.watch ul{margin:0;padding-left:20px}
+pre{margin:0;background:var(--code);color:var(--codeink);border-radius:10px;padding:14px 16px;overflow:auto;font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word}
+.reqwrap{position:relative;margin-bottom:10px}.copy{position:absolute;top:8px;right:8px}
+button.sm,.pill{font:inherit;font-size:14px;border:1px solid var(--mut);background:var(--card);color:var(--ink);padding:5px 11px;border-radius:999px;cursor:pointer}
+button.sm:hover{border-color:var(--acc)}.pill.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.cols{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.col{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card)}
+.col h4{margin:0 0 2px;font-size:15px}.col .meta{color:var(--mut);font-size:13.5px;margin-bottom:8px}
+.hit{display:grid;grid-template-columns:24px 1fr auto;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:15.5px}
+.hit:first-of-type{border-top:0}.rank{color:var(--mut);font-weight:600}.hit .n{font-weight:600}.hit .c{color:var(--mut);font-size:13.5px}
+.badge{display:inline-block;font-size:12.5px;padding:1px 9px;border-radius:999px;background:var(--tealbg);color:var(--teal);font-weight:700;margin-left:6px;white-space:nowrap}
+.badge.w{background:var(--warnbg);color:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}.chip{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);min-width:210px;flex:1}
+.chip b{display:block;font-size:14px}.chip code,code{font:13.5px ui-monospace,Menlo,monospace;color:var(--acc);font-weight:600}pre code{color:inherit}.chip span{color:var(--mut);font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em}td.r,th.r{text-align:right}
+tr.hl td{background:var(--tealbg);font-weight:600}
+.stat{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 12px}.stat div{flex:1;min-width:140px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.stat b{display:block;font-size:26px;line-height:1.1}.stat span{color:var(--mut);font-size:14px}
+.frag{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:10px 12px;margin:8px 0;font-size:15px;white-space:pre-wrap}
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 2px}.flow .node{border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg);font-size:13.5px}.flow .arr{color:var(--mut)}
+.nav2{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+button.big{font:inherit;font-weight:600;border:0;background:var(--acc);color:var(--acc-ink);padding:10px 20px;border-radius:10px;cursor:pointer}button.big.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}button.big:disabled{opacity:.4;cursor:default}
+input[type=number]{font:inherit;width:170px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.kbd{font:12px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--mut)}
+.foot{color:var(--mut);font-size:14px;margin-top:26px}
+@media (max-width:860px){.app{grid-template-columns:1fr}nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}.steps{display:flex;gap:6px;overflow:auto}.stepbtn{min-width:170px}.stepbtn small{display:none}}
+</style></head>
+<body>
+<div class="app">
+<nav aria-label="Walkthrough steps">
+  <h1>Learning to Rank walkthrough</h1>
+  <div class="sub">Boost by hand, train a ranker, compare on held-out queries</div>
+  <div class="prog"><i id="prog"></i></div>
+  <div class="steps" id="steps"></div>
+  <div class="tools"><button class="sm" id="theme">Theme</button><span class="kbd">&larr;</span><span class="kbd">&rarr;</span></div>
+</nav>
+<main id="main" tabindex="-1"></main>
+</div>
+<script id="data" type="application/json">{"captured": "2026-12-07T17:01:41Z", "meta": {"index": "products-jina", "pool": 30, "queries": 76, "rows": 2280, "feature_names": ["bm25_description", "bm25_name", "semantic_jina", "rating", "price", "units_sold", "return_rate"], "feature_queries": {"bm25_description": {"match": {"description": "{{q}}"}}, "bm25_name": {"match": {"name": "{{q}}"}}, "semantic_jina": {"semantic": {"field": "description_semantic", "query": "{{q}}"}}, "rating": {"function_score": {"query": {"match_all": {}}, "field_value_factor": {"field": "rating", "missing": 0}, "boost_mode": "replace"}}, "price": {"function_score": {"query": {"match_all": {}}, "field_value_factor": {"field": "price", "missing": 0}, "boost_mode": "replace"}}, "units_sold": {"function_score": {"query": {"match_all": {}}, "field_value_factor": {"field": "units_sold", "missing": 0}, "boost_mode": "replace"}}, "return_rate": {"function_score": {"query": {"match_all": {}}, "field_value_factor": {"field": "return_rate", "missing": 0}, "boost_mode": "replace"}}}, "grade_counts": {"0": 1115, "1": 451, "2": 419, "3": 295}, "label_source": "simulated shopper behaviour (utility = topical fit + rating + popularity - returns + noise); no real click logs"}, "k": 10, "split": {"train_queries": 57, "test_queries": 19, "seed": 11}, "blend_weights": {"units_ln1p": 0.002, "rating": 0.03, "tuned_on": "training queries only"}, "heldout": {"baseline": 0.5331, "blend_live": 0.6909, "blend_local": 0.6909, "xgb": 0.8461}, "heldout_wins": {"xgb_vs_baseline": 17, "xgb_ties": 0, "xgb_losses": 2, "blend_vs_baseline_wins": 16, "blend_losses": 3}, "cv5": {"baseline": {"mean": 0.5586, "sd": 0.1759}, "blend": {"mean": 0.7018, "sd": 0.1422}, "xgb": {"mean": 0.8285, "sd": 0.1122}}, "importance": [{"feature": "rating", "share": 0.4118}, {"feature": "return_rate", "share": 0.2757}, {"feature": "semantic_jina", "share": 0.1853}, {"feature": "units_sold", "share": 0.0408}, {"feature": "bm25_name", "share": 0.0368}, {"feature": "bm25_description", "share": 0.0302}, {"feature": "price", "share": 0.0193}], "featured": [{"label": "largest gain", "query": "carry groceries on my bike", "ndcg": {"baseline": 0.17, "blend_live": 0.458, "xgb": 0.849}, "baseline": [{"sku": "SKU-1029", "name": "Pathfinder 20 Folding Bike", "sub": "kids bikes", "grade": 0, "rating": 3.1, "units": 7, "price": 143.25}, {"sku": "SKU-0615", "name": "Kestrel Dry Pannier Pair 20L", "sub": "panniers and bike bags", "grade": 0, "rating": 3.9, "units": 12, "price": 149.0}, {"sku": "SKU-1026", "name": "Petal 20 Step-Through Cruiser", "sub": "kids bikes", "grade": 2, "rating": 4.5, "units": 2, "price": 199.0}, {"sku": "SKU-1021", "name": "Trail Jr 16 Geared Bike", "sub": "kids bikes", "grade": 0, "rating": 4.4, "units": 13, "price": 189.0}, {"sku": "SKU-0876", "name": "Spokewell Bike Basket Pet Carrier", "sub": "pet travel carriers", "grade": 2, "rating": 3.9, "units": 16, "price": 58.0}], "blend": [{"sku": "SKU-1025", "name": "Trail Pro 24 Mountain Bike", "sub": "kids bikes", "grade": 1, "rating": 4.8, "units": 14, "price": 329.0}, {"sku": "SKU-1023", "name": "Scout 20 Hybrid Bike", "sub": "kids bikes", "grade": 1, "rating": 4.7, "units": 3, "price": 249.99}, {"sku": "SKU-1020", "name": "Starter 12 Balance Bike", "sub": "kids bikes", "grade": 1, "rating": 4.6, "units": 6, "price": 79.99}, {"sku": "SKU-0612", "name": "Tessellate Pair Front Touring Panniers", "sub": "panniers and bike bags", "grade": 3, "rating": 4.8, "units": 41, "price": 189.0}, {"sku": "SKU-1026", "name": "Petal 20 Step-Through Cruiser", "sub": "kids bikes", "grade": 2, "rating": 4.5, "units": 2, "price": 199.0}], "xgb": [{"sku": "SKU-0612", "name": "Tessellate Pair Front Touring Panniers", "sub": "panniers and bike bags", "grade": 3, "rating": 4.8, "units": 41, "price": 189.0}, {"sku": "SKU-0610", "name": "Ridgeline Trekker 28L Rear Pannier", "sub": "panniers and bike bags", "grade": 3, "rating": 4.6, "units": 37, "price": 129.95}, {"sku": "SKU-1025", "name": "Trail Pro 24 Mountain Bike", "sub": "kids bikes", "grade": 1, "rating": 4.8, "units": 14, "price": 329.0}, {"sku": "SKU-0614", "name": "Quillon Handlebar Roll 14L", "sub": "panniers and bike bags", "grade": 3, "rating": 4.5, "units": 11, "price": 74.99}, {"sku": "SKU-1023", "name": "Scout 20 Hybrid Bike", "sub": "kids bikes", "grade": 1, "rating": 4.7, "units": 3, "price": 249.99}]}, {"label": "median gain", "query": "feed my cat while I'm away for the weekend", "ndcg": {"baseline": 0.426, "blend_live": 0.497, "xgb": 0.71}, "baseline": [{"sku": "SKU-0896", "name": "Slim PC-Mini", "sub": "automatic pet feeders", "grade": 1, "rating": 3.4, "units": 2, "price": 24.99}, {"sku": "SKU-0893", "name": "Gridlock Dual Bowl GD-2", "sub": "automatic pet feeders", "grade": 0, "rating": 4.8, "units": 5, "price": 129.0}, {"sku": "SKU-0899", "name": "Battery Clip Feeder KB-Lite", "sub": "automatic pet feeders", "grade": 0, "rating": 3.2, "units": 6, "price": 41.0}, {"sku": "SKU-0902", "name": "Whirlaway Flutter Wand WF-200", "sub": "dog and cat toys", "grade": 1, "rating": 4.5, "units": 5, "price": 12.49}, {"sku": "SKU-0892", "name": "Nestora Mini Timer Feeder NT-200", "sub": "automatic pet feeders", "grade": 2, "rating": 3.9, "units": 5, "price": 34.5}], "blend": [{"sku": "SKU-0893", "name": "Gridlock Dual Bowl GD-2", "sub": "automatic pet feeders", "grade": 0, "rating": 4.8, "units": 5, "price": 129.0}, {"sku": "SKU-0950", "name": "Senior Ease Low-Step Cat Tree", "sub": "cat trees", "grade": 1, "rating": 4.8, "units": 5, "price": 72.99}, {"sku": "SKU-0931", "name": "Hollow Ridge Self-Cleaning Litter Pod X3", "sub": "litter boxes", "grade": 2, "rating": 4.6, "units": 14, "price": 189.99}, {"sku": "SKU-0941", "name": "Summit 72 Multi-Level Cat Tower", "sub": "cat trees", "grade": 2, "rating": 4.6, "units": 5, "price": 189.99}, {"sku": "SKU-0902", "name": "Whirlaway Flutter Wand WF-200", "sub": "dog and cat toys", "grade": 1, "rating": 4.5, "units": 5, "price": 12.49}], "xgb": [{"sku": "SKU-0931", "name": "Hollow Ridge Self-Cleaning Litter Pod X3", "sub": "litter boxes", "grade": 2, "rating": 4.6, "units": 14, "price": 189.99}, {"sku": "SKU-0900", "name": "Ember Glass EG-Vision", "sub": "automatic pet feeders", "grade": 2, "rating": 4.7, "units": 7, "price": 199.95}, {"sku": "SKU-0941", "name": "Summit 72 Multi-Level Cat Tower", "sub": "cat trees", "grade": 2, "rating": 4.6, "units": 5, "price": 189.99}, {"sku": "SKU-0938", "name": "Quillon Monarch Smart Scale Hybrid Pan", "sub": "litter boxes", "grade": 3, "rating": 4.5, "units": 7, "price": 219.0}, {"sku": "SKU-0891", "name": "Chrono 4L Smart Feeder", "sub": "automatic pet feeders", "grade": 2, "rating": 4.6, "units": 14, "price": 89.99}]}, {"label": "smallest gain", "query": "protect my knees on steep descents", "ndcg": {"baseline": 0.79, "blend_live": 0.73, "xgb": 0.716}, "baseline": [{"sku": "SKU-0627", "name": "Tessera Mountain Relief", "sub": "bike saddles", "grade": 3, "rating": 4.4, "units": 65, "price": 98.0}, {"sku": "SKU-0174", "name": "Stoneleaf Anvil Shock Trekking Pole", "sub": "trekking poles", "grade": 3, "rating": 4.5, "units": 14, "price": 74.5}, {"sku": "SKU-0057", "name": "Seatpost Elite 27.2 mm Dropper", "sub": null, "grade": 2, "rating": 4.7, "units": 185, "price": 149.99}, {"sku": "SKU-0572", "name": "Trailguard Convertible", "sub": "bike helmets", "grade": 3, "rating": 4.4, "units": 13, "price": 139.0}, {"sku": "SKU-1025", "name": "Trail Pro 24 Mountain Bike", "sub": "kids bikes", "grade": 2, "rating": 4.8, "units": 14, "price": 329.0}], "blend": [{"sku": "SKU-0057", "name": "Seatpost Elite 27.2 mm Dropper", "sub": null, "grade": 2, "rating": 4.7, "units": 185, "price": 149.99}, {"sku": "SKU-1025", "name": "Trail Pro 24 Mountain Bike", "sub": "kids bikes", "grade": 2, "rating": 4.8, "units": 14, "price": 329.0}, {"sku": "SKU-0174", "name": "Stoneleaf Anvil Shock Trekking Pole", "sub": "trekking poles", "grade": 3, "rating": 4.5, "units": 14, "price": 74.5}, {"sku": "SKU-0627", "name": "Tessera Mountain Relief", "sub": "bike saddles", "grade": 3, "rating": 4.4, "units": 65, "price": 98.0}, {"sku": "SKU-0090", "name": "Tempest Ultra Jacket", "sub": "rain shells and outdoor jackets", "grade": 0, "rating": 4.8, "units": 0, "price": 289.0}], "xgb": [{"sku": "SKU-0057", "name": "Seatpost Elite 27.2 mm Dropper", "sub": null, "grade": 2, "rating": 4.7, "units": 185, "price": 149.99}, {"sku": "SKU-1025", "name": "Trail Pro 24 Mountain Bike", "sub": "kids bikes", "grade": 2, "rating": 4.8, "units": 14, "price": 329.0}, {"sku": "SKU-0174", "name": "Stoneleaf Anvil Shock Trekking Pole", "sub": "trekking poles", "grade": 3, "rating": 4.5, "units": 14, "price": 74.5}, {"sku": "SKU-0591", "name": "Trailpin 300 Flat Pedal", "sub": "bike pedals", "grade": 3, "rating": 4.6, "units": 9, "price": 64.99}, {"sku": "SKU-0572", "name": "Trailguard Convertible", "sub": "bike helmets", "grade": 3, "rating": 4.4, "units": 13, "price": 139.0}]}], "eland": {"trees": 120, "compressed_bytes": 14792, "eland_serialised_ok": true}, "model": {"objective": "rank:ndcg", "n_estimators": 120, "max_depth": 4, "learning_rate": 0.1}, "live": {"queries": {"carry groceries on my bike": {"hybrid": {"took": 47, "hits": [{"sku": "SKU-1029", "name": "Pathfinder 20 Folding Bike", "sub": "kids bikes", "rating": 3.1, "units": 7, "score": 0.0308}, {"sku": "SKU-0615", "name": "Kestrel Dry Pannier Pair 20L", "sub": "panniers and bike bags", "rating": 3.9, "units": 12, "score": 0.0296}, {"sku": "SKU-1026", "name": "Petal 20 Step-Through Cruiser", "sub": "kids bikes", "rating": 4.5, "units": 2, "score": 0.0284}, {"sku": "SKU-1021", "name": "Trail Jr 16 Geared Bike", "sub": "kids bikes", "rating": 4.4, "units": 13, "score": 0.0278}, {"sku": "SKU-0876", "name": "Spokewell Bike Basket Pet Carrier", "sub": "pet travel carriers", "rating": 3.9, "units": 16, "score": 0.0278}]}, "blend": {"took": 28, "hits": [{"sku": "SKU-1025", "name": "Trail Pro 24 Mountain Bike", "sub": "kids bikes", "rating": 4.8, "units": 14, "score": 0.1767}, {"sku": "SKU-1023", "name": "Scout 20 Hybrid Bike", "sub": "kids bikes", "rating": 4.7, "units": 3, "score": 0.1701}, {"sku": "SKU-1020", "name": "Starter 12 Balance Bike", "sub": "kids bikes", "rating": 4.6, "units": 6, "score": 0.1696}, {"sku": "SKU-0612", "name": "Tessellate Pair Front Touring Panniers", "sub": "panniers and bike bags", "rating": 4.8, "units": 41, "score": 0.1676}, {"sku": "SKU-1026", "name": "Petal 20 Step-Through Cruiser", "sub": "kids bikes", "rating": 4.5, "units": 2, "score": 0.1656}]}}, "feed my cat while I'm away for the weekend": {"hybrid": {"took": 27, "hits": [{"sku": "SKU-0896", "name": "Slim PC-Mini", "sub": "automatic pet feeders", "rating": 3.4, "units": 2, "score": 0.0328}, {"sku": "SKU-0893", "name": "Gridlock Dual Bowl GD-2", "sub": "automatic pet feeders", "rating": 4.8, "units": 5, "score": 0.0318}, {"sku": "SKU-0899", "name": "Battery Clip Feeder KB-Lite", "sub": "automatic pet feeders", "rating": 3.2, "units": 6, "score": 0.0308}, {"sku": "SKU-0902", "name": "Whirlaway Flutter Wand WF-200", "sub": "dog and cat toys", "rating": 4.5, "units": 5, "score": 0.0295}, {"sku": "SKU-0892", "name": "Nestora Mini Timer Feeder NT-200", "sub": "automatic pet feeders", "rating": 3.9, "units": 5, "score": 0.0291}]}, "blend": {"took": 29, "hits": [{"sku": "SKU-0893", "name": "Gridlock Dual Bowl GD-2", "sub": "automatic pet feeders", "rating": 4.8, "units": 5, "score": 0.1793}, {"sku": "SKU-0950", "name": "Senior Ease Low-Step Cat Tree", "sub": "cat trees", "rating": 4.8, "units": 5, "score": 0.1723}, {"sku": "SKU-0931", "name": "Hollow Ridge Self-Cleaning Litter Pod X3", "sub": "litter boxes", "rating": 4.6, "units": 14, "score": 0.172}, {"sku": "SKU-0941", "name": "Summit 72 Multi-Level Cat Tower", "sub": "cat trees", "rating": 4.6, "units": 5, "score": 0.1706}, {"sku": "SKU-0902", "name": "Whirlaway Flutter Wand WF-200", "sub": "dog and cat toys", "rating": 4.5, "units": 5, "score": 0.1681}]}}, "protect my knees on steep descents": {"hybrid": {"took": 29, "hits": [{"sku": "SKU-0627", "name": "Tessera Mountain Relief", "sub": "bike saddles", "rating": 4.4, "units": 65, "score": 0.0323}, {"sku": "SKU-0174", "name": "Stoneleaf Anvil Shock Trekking Pole", "sub": "trekking poles", "rating": 4.5, "units": 14, "score": 0.0323}, {"sku": "SKU-0057", "name": "Seatpost Elite 27.2 mm Dropper", "sub": null, "rating": 4.7, "units": 185, "score": 0.0306}, {"sku": "SKU-0572", "name": "Trailguard Convertible", "sub": "bike helmets", "rating": 4.4, "units": 13, "score": 0.0302}, {"sku": "SKU-1025", "name": "Trail Pro 24 Mountain Bike", "sub": "kids bikes", "rating": 4.8, "units": 14, "score": 0.0287}]}, "blend": {"took": 26, "hits": [{"sku": "SKU-0057", "name": "Seatpost Elite 27.2 mm Dropper", "sub": null, "rating": 4.7, "units": 185, "score": 0.182}, {"sku": "SKU-1025", "name": "Trail Pro 24 Mountain Bike", "sub": "kids bikes", "rating": 4.8, "units": 14, "score": 0.1781}, {"sku": "SKU-0174", "name": "Stoneleaf Anvil Shock Trekking Pole", "sub": "trekking poles", "rating": 4.5, "units": 14, "score": 0.1727}, {"sku": "SKU-0627", "name": "Tessera Mountain Relief", "sub": "bike saddles", "rating": 4.4, "units": 65, "score": 0.1726}, {"sku": "SKU-0090", "name": "Tempest Ultra Jacket", "sub": "rain shells and outdoor jackets", "rating": 4.8, "units": 0, "score": 0.1705}]}}}, "ml_api": {"status": 400, "body": {"error": "no handler found for uri [/_ml/trained_models] and method [GET]"}}, "ltr_rescorer": {"status": 404, "reason": "Could not find trained model [demo-products-ltr]", "type": "resource_not_found_exception"}, "ml_info": {"status": 410, "reason": "Request for uri [/_ml/info] with method [GET] exists but is not available when running in serverless mode"}, "enriched": [{"name": "City Grid Reversible Play Mat SF-6", "rating": 4.5, "sku": "SKU-1039", "units_sold": 746, "return_rate": 0.0147}, {"name": "Paleo Dig and Fossil Lab", "rating": 4.7, "sku": "SKU-0999", "units_sold": 684, "return_rate": 0.0161}, {"name": "MG-Twist 40", "rating": 4.5, "sku": "SKU-0247", "units_sold": 506, "return_rate": 0.0435}]}}</script>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent);
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const state={step:0,seen:new Set(),sq:0,wt:0};
+function req(method,path,body){return method+' '+path+(body?'\n'+JSON.stringify(body,null,2):'');}
+function reqBlock(text){return `<div class="reqwrap"><pre>${esc(text)}</pre><button class="sm copy" data-copy="${esc(text)}">Copy</button></div>`;}
+function panel(t,inner,cls=''){return `<div class="panel ${cls}"><h3>${t}</h3>${inner}</div>`;}
+const h3=t=>`<h3 style="font-size:13.5px;text-transform:uppercase;color:var(--mut);margin:12px 0 6px">${t}</h3>`;
+const bd=(t,w)=>`<span class="badge ${w?'w':''}">${t}</span>`;
+const code=o=>`<pre>${esc(JSON.stringify(o,null,2))}</pre>`;
+const flow=a=>`<div class="flow">${a.map(x=>`<span class="node">${x}</span>`).join('<span class="arr">→</span>')}</div>`;
+// Outcome panels need captured data. Without it, say so plainly instead of inventing numbers.
+function outcome(title,key,fn){const d=D[key];
+  if(!d)return panel(title,`<p style="margin:0;color:var(--mut)">Not captured yet. Run <code>19_ltr_train_eval.py</code>, <code>21_capture_ltr.py</code>, then <code>build_ltr_walkthrough.py</code>.</p>`,'watch');
+  if(d.error)return panel(title,`<p style="margin:0">This call failed during capture: <code>${esc(d.error)}</code></p>`,'watch');
+  return panel(title,fn(d));}
+
+const IX='products-jina';
+const rrfBody=q=>({rrf:{rank_window_size:30,retrievers:[{standard:{query:{match:{description:q}}}},{standard:{query:{semantic:{field:'description_semantic',query:q}}}}]}});
+const SRC=['sku','name','subcategory','rating','units_sold','return_rate'];
+const f4=n=>(+n).toFixed(3);
+const where=(t,cls)=>`<span class="badge ${cls||''}">${t}</span>`;
+const LIVE=where('Runs live on Serverless'),LOCAL=where('Runs locally (Python)','w'),ECH=where('Needs ECH or self-managed','w');
+const hl=(arr,grade)=>arr.map((h,i)=>`<div class="hit"><span class="rank">${i+1}</span><span><span class="n">${esc(h.name)}</span><br><span class="c">${esc(h.sub||'')} · rating ${h.rating} · ${h.units} sold</span></span><span>${grade&&h.grade!==undefined?bd('grade '+h.grade,h.grade<2):''}</span></div>`).join('');
+const qtabs=()=>D.featured?`<div class="tabs">${D.featured.map((f,k)=>`<button class="pill ${k===state.sq?'on':''}" data-sq="${k}">${esc(f.label)}: ${esc(f.query)}</button>`).join('')}</div>`:'';
+const fq=()=>D.featured?D.featured[Math.min(state.sq,D.featured.length-1)]:null;
+const SIM='These grades are simulated shopper behaviour, not real click data.';
+
+const steps=[
+{t:'Set the stage',s:'What Learning to Rank adds',
+ goal:'Hybrid search finds relevant products. Learning to Rank (LTR) decides the order using more than text relevance: ratings, sales, return rates and anything else you can compute per result. The model learns the weights from judged examples instead of you guessing them.',
+ say:['“Retrieval gets you thirty plausible products. Ranking decides which five the shopper sees first.”','“Today I tune that order by hand with a boost, then I train a model to do it, and I compare both against the same judgments.”','Be upfront: this Serverless project cannot host the trained model, so the learned ranking is computed locally and the upload step is shown for ECH.'],
+ body:()=>panel('Where each step runs',`<table><tr><th>Step</th><th>What</th><th>Where</th></tr>
+  <tr><td>2 Baseline</td><td>Hybrid retrieval, top 30</td><td>${LIVE}</td></tr>
+  <tr><td>3 Signals</td><td>Add units sold and return rate to the products index</td><td>${LIVE}</td></tr>
+  <tr><td>4 Hand-weighted boost</td><td><code>rescorer</code> retriever with a fixed formula</td><td>${LIVE}</td></tr>
+  <tr><td>5 Judgments</td><td>Query, product, grade table; train/test split by query</td><td>${LOCAL}</td></tr>
+  <tr><td>6 Train</td><td>XGBoost ranker, NDCG@10 against baseline and boost</td><td>${LOCAL}</td></tr>
+  <tr><td>7 Before and after</td><td>Held-out queries, three rankings side by side</td><td>${LOCAL}</td></tr>
+  <tr><td>8 Deploy</td><td>Upload with Eland, rescore with <code>learning_to_rank</code></td><td>${ECH}</td></tr>
+  <tr><td>9 Wrap</td><td>When to use which approach</td><td>slides</td></tr></table>`)
+  +panel('Read this before presenting',`<p style="margin:0">The relevance grades behind every NDCG number on this page are <b>simulated</b>. A shopper-behaviour model built from topical fit (a second embedding model), rating, popularity and returns, plus noise, produced them, because this demo has no click logs. The learned model is therefore partly rediscovering the recipe that made the labels. The numbers show the mechanics and the size of the effect when signals matter. They are not evidence of the lift you would see on your own data.</p>`,'watch'),
+ watch:['Say “simulated labels” out loud when you show a number. Someone will ask.','Pre-run 21_capture_ltr.py shortly before the session so the live outcomes are fresh.']},
+
+{t:'Baseline: hybrid order',s:'The pool a ranker would reorder',
+ goal:'Run the demo’s hybrid retriever (BM25 plus semantic, fused with RRF) and keep the top 30. Everything after this reorders that same pool.',
+ say:['“This is what storefront search returns today. Relevant, but it knows nothing about which products people actually buy and keep.”','Change the tab to show a query where the top of the list is thin on the products shoppers prefer.'],
+ body:()=>{const f=fq();const L=f&&D.live&&D.live.queries&&D.live.queries[f.query];
+  return LIVE+qtabs()+panel('Call to run (console 4a)',reqBlock(req('GET',IX+'/_search',{size:5,_source:SRC,retriever:rrfBody(f?f.query:'carry groceries on my bike')})))
+  +outcome('Outcome: top 5 from the hybrid retriever','live',d=>L?`<p style="margin:0 0 8px;color:var(--mut)">Query: “${esc(f.query)}” · took ${L.hybrid.took} ms · scores are RRF scores</p>${hl(L.hybrid.hits)}`:'<p style="margin:0">No live capture for this query.</p>');},
+ watch:['RRF scores are tiny (about 0.01 to 0.03) because they are reciprocal ranks. Keep that in mind when we add a boost in step 4.']},
+
+{t:'Add behaviour signals',s:'Features beyond text',
+ goal:'A ranker can only use what you can compute per result. Add two signals from the orders data, then list every feature the model will see.',
+ say:['“I count units sold and return rate per product from the orders index and write them onto the product documents.”','“Now each result has text scores and behaviour scores to learn from.”'],
+ body:()=>LIVE+panel('Features the model sees',`<table><tr><th>Feature</th><th>Type</th><th>How it is computed</th></tr>
+  <tr><td><code>bm25_description</code></td><td>query</td><td>BM25 match score on description</td></tr>
+  <tr><td><code>bm25_name</code></td><td>query</td><td>BM25 match score on name</td></tr>
+  <tr><td><code>semantic_jina</code></td><td>query</td><td>semantic query score on <code>description_semantic</code></td></tr>
+  <tr><td><code>rating</code></td><td>document</td><td>field value</td></tr>
+  <tr><td><code>price</code></td><td>document</td><td>field value</td></tr>
+  <tr><td><code>units_sold</code></td><td>document</td><td>non-cancelled units across the 31-day orders window</td></tr>
+  <tr><td><code>return_rate</code></td><td>document</td><td>returned units divided by units sold</td></tr></table>`)
+  +panel('Step to run',`<p style="margin:0 0 8px">Run <code>python3 17_ltr_enrich.py</code>. It adds <code>units_sold</code> and <code>return_rate</code> to the mapping and bulk-updates all 1,254 products.</p>`+reqBlock(req('GET',IX+'/_search',{size:3,_source:['sku','name','units_sold','return_rate','rating'],sort:[{units_sold:'desc'}]})))
+  +outcome('Outcome: top sellers after enrichment','live',d=>`<table><tr><th>Product</th><th class="r">Units sold</th><th class="r">Return rate</th><th class="r">Rating</th></tr>${d.enriched.map(h=>`<tr><td>${esc(h.name)}</td><td class="r">${h.units_sold}</td><td class="r">${(h.return_rate*100).toFixed(1)}%</td><td class="r">${h.rating}</td></tr>`).join('')}</table>`),
+ watch:['The orders are synthetic (14_generate_orders.py), so popularity here is not real demand.','Partial updates did not break semantic search. The semantic feature still scores after the bulk update.']},
+
+{t:'Hand-weighted boost',s:'The common approach, live',
+ goal:'Without learning, you pick a formula. The rescorer retriever reorders the top 30 from the hybrid retriever by adding a boost from rating and units sold.',
+ say:['“This is what most teams do first: add a boost and pick weights by feel.”','“I did not guess. I searched a grid of weights on the training queries and kept the best, so this is a fair version of the hand-tuned approach.”'],
+ body:()=>{const f=fq();const L=f&&D.live&&D.live.queries&&D.live.queries[f.query];const w=D.blend_weights||{units_ln1p:0.002,rating:0.03};
+  const q=f?f.query:'carry groceries on my bike';
+  return LIVE+qtabs()+panel('Call to run (console 4b)',reqBlock(req('GET',IX+'/_search',{size:5,_source:SRC,retriever:{rescorer:{retriever:rrfBody(q),rescore:{window_size:30,query:{rescore_query:{function_score:{query:{match_all:{}},score_mode:'sum',boost_mode:'replace',functions:[{field_value_factor:{field:'units_sold',modifier:'ln1p',missing:0},weight:w.units_ln1p},{field_value_factor:{field:'rating',missing:0},weight:w.rating}]}},query_weight:1,rescore_query_weight:1,score_mode:'total'}}}}})))
+  +outcome('Outcome: same query with the boost','live',d=>L?`<div class="cols"><div class="col"><h4>Hybrid order</h4>${hl(L.hybrid.hits)}</div><div class="col"><h4>Hand-weighted boost</h4>${hl(L.blend.hits)}</div></div>`:'<p style="margin:0">No live capture for this query.</p>')
+  +panel('Why this stops short',`<ul style="margin:0;padding-left:20px"><li>Two weights apply to every query. A boost that helps one department hurts another.</li><li>It cannot use return rate, price or text-field scores without you adding terms and re-tuning.</li><li>Popularity can lift items the query barely matches, because the boost does not know how well the query matched.</li></ul>`);},
+ watch:['The boost weights were tuned on training queries only. Step 6 scores them on queries the tuning never saw.','If a boosted list looks worse for the tab you are showing, say so. That is the point of the next steps.']},
+
+{t:'Judgments and split',s:'What the model learns from',
+ goal:'LTR learns from a judgment list: for each query, a grade for each result. Hold out whole queries so the test measures queries the model never trained on.',
+ say:['“A judgment list is just query, product, grade. In production it comes from clicks, purchases or human raters.”','“Mine is simulated, and I will keep saying so. What matters here is the shape of the process.”'],
+ body:()=>LOCAL+panel('How the data was built',flow(['76 shopper-intent queries across 12 departments','Top 30 hybrid candidates each (live)','Features extracted on the cluster','Grade 0-3 (simulated)','Split by query'])+`<p style="margin:10px 0 0;font-size:14px;color:var(--mut)">Scripts: <code>18_ltr_build_dataset.py</code> builds it, <code>19_ltr_train_eval.py</code> trains and scores.</p>`)
+  +outcome('Outcome: the dataset','meta',m=>`<div class="stat"><div><b>${m.queries}</b><span>queries</span></div><div><b>${m.rows}</b><span>judged rows</span></div><div><b>${D.split.train_queries}</b><span>train queries</span></div><div><b>${D.split.test_queries}</b><span>held-out test queries</span></div></div>
+   <table><tr><th>Grade</th><th class="r">Rows</th></tr>${Object.entries(m.grade_counts).map(([g,c])=>`<tr><td>${g}</td><td class="r">${c}</td></tr>`).join('')}</table>
+   <p style="margin:10px 0 0;color:var(--mut);font-size:14px">Label source: ${esc(m.label_source)}.</p>`),
+ watch:[SIM,'The features come from the same cluster queries the deployed model would run, so training and serving see the same numbers.','With 76 queries the held-out set is small. Step 6 also shows 5-fold cross-validation over all queries.']},
+
+{t:'Train and compare',s:'XGBoost ranker, NDCG@10',
+ goal:'Train an XGBoost ranker on the training queries, then score three rankings on the held-out queries with NDCG@10: the hybrid order, the hand-weighted boost, and the learned model.',
+ say:['“NDCG@10 rewards putting high-grade products near the top. 1.0 is a perfect ordering of the pool.”','“The boost is run live on the cluster. The learned model is scored locally because I cannot upload it here.”'],
+ body:()=>LOCAL+outcome('Outcome: NDCG@10 on held-out queries','heldout',h=>`<div class="stat"><div><b>${f4(h.baseline)}</b><span>hybrid order</span></div><div><b>${f4(h.blend_live)}</b><span>hand-weighted boost (live)</span></div><div><b>${f4(h.xgb)}</b><span>learned XGBoost ranker</span></div></div>
+   <table><tr><th>Ranking</th><th class="r">Held-out NDCG@10</th><th class="r">5-fold CV mean</th><th class="r">CV std dev</th></tr>
+   <tr><td>Hybrid order (baseline)</td><td class="r">${f4(h.baseline)}</td><td class="r">${f4(D.cv5.baseline.mean)}</td><td class="r">${f4(D.cv5.baseline.sd)}</td></tr>
+   <tr><td>Hand-weighted boost</td><td class="r">${f4(h.blend_live)}</td><td class="r">${f4(D.cv5.blend.mean)}</td><td class="r">${f4(D.cv5.blend.sd)}</td></tr>
+   <tr class="hl"><td>Learned XGBoost ranker</td><td class="r">${f4(h.xgb)}</td><td class="r">${f4(D.cv5.xgb.mean)}</td><td class="r">${f4(D.cv5.xgb.sd)}</td></tr></table>
+   <p style="margin:10px 0 0;font-size:14px;color:var(--mut)">Per held-out query, the learned ranker beat the baseline on ${D.heldout_wins.xgb_vs_baseline} of ${D.split.test_queries} and lost on ${D.heldout_wins.xgb_losses}. The boost beat it on ${D.heldout_wins.blend_vs_baseline_wins} and lost on ${D.heldout_wins.blend_losses}. Std dev is across the per-query scores of all 76 queries.</p>`)
+  +outcome('Outcome: what the model relied on','importance',a=>`<table><tr><th>Feature</th><th class="r">Share of gain</th></tr>${a.map(x=>`<tr><td><code>${esc(x.feature)}</code></td><td class="r">${(x.share*100).toFixed(1)}%</td></tr>`).join('')}</table><p style="margin:10px 0 0;font-size:14px;color:var(--mut)">Model: ${esc(D.model.objective)}, ${D.model.n_estimators} trees, depth ${D.model.max_depth}, learning rate ${D.model.learning_rate}. The hand-weighted boost uses only units sold and rating, with weights ${D.blend_weights.units_ln1p} and ${D.blend_weights.rating}, tuned on the training queries.</p>`),
+ watch:[SIM+' Rating, return rate and popularity drive the simulated grades, so a model that finds them is expected. A real judgment list can disagree with your assumptions, which is the reason to learn from it.','Hyperparameters were fixed up front, not tuned on the held-out queries.','The boost’s live NDCG equals the same formula computed locally, which confirms the live call does what the script scored.']},
+
+{t:'Before and after',s:'Held-out queries, three rankings',
+ goal:'The same query ranked three ways. The queries shown are the held-out queries with the largest, median and smallest gain for the learned ranker, so you see the best case and the worst case.',
+ say:['“Grades are what the simulated shoppers did. Compare how many grade 3 and 2 products sit in the top five.”','Open the smallest-gain tab on purpose and say what the model did not fix.'],
+ body:()=>{const f=fq();return LOCAL+qtabs()+(f?panel('Query: “'+esc(f.query)+'”',`<div class="stat"><div><b>${f4(f.ndcg.baseline)}</b><span>hybrid NDCG@10</span></div><div><b>${f4(f.ndcg.blend_live)}</b><span>boost NDCG@10</span></div><div><b>${f4(f.ndcg.xgb)}</b><span>learned NDCG@10</span></div></div>
+   <div class="cols"><div class="col"><h4>Hybrid order</h4>${hl(f.baseline,1)}</div><div class="col"><h4>Hand-weighted boost</h4>${hl(f.blend,1)}</div><div class="col"><h4>Learned ranker</h4>${hl(f.xgb,1)}</div></div>`):outcome('Outcome','featured',()=>''));},
+ watch:[SIM,'NDCG@10 is computed over a pool of 30 judged candidates, so it measures reordering only. It cannot reward a product the retriever never returned.','The learned ranker lost on some held-out queries (step 6). A better average does not mean a better list for every query.']},
+
+{t:'Deploy on ECH',s:'Upload, rescore, and what Serverless says',
+ goal:'On a cluster that exposes the trained-model API, Eland uploads the model and the same rescorer slot used in step 4 takes a learned model instead of a formula.',
+ say:['“Same retrieval, same window, one change: the rescorer is the trained model.”','“On this Serverless project the upload is not possible, and I can show you exactly what it says.”'],
+ body:()=>ECH+panel('1. Upload with Eland (20_ltr_upload_eland.py)',reqBlock(`from eland.ml import MLModel
+from eland.ml.ltr import LTRModelConfig, QueryFeatureExtractor
+
+config = LTRModelConfig(feature_extractors=[
+    QueryFeatureExtractor("bm25_description", {"match": {"description": "{{query_text}}"}}),
+    # ... one extractor per feature, in training column order
+])
+MLModel.import_ltr_model(es_client=es, model_id="demo-products-ltr",
+                         model=xgb_ranker, ltr_model_config=config)`)+`<p style="margin:0;font-size:14px;color:var(--mut)">Run <code>.venv/bin/python 20_ltr_upload_eland.py --dry-run</code> to build the config offline. A real run needs <code>ECH_ES_URL</code> and <code>ECH_API_KEY</code>. Requires an Enterprise licence and an ML node.</p>`)
+  +panel('2. Rescore with the model (console 4e)',reqBlock(req('GET',IX+'/_search',{size:5,_source:SRC,retriever:{rescorer:{retriever:rrfBody('carry groceries on my bike'),rescore:{window_size:30,learning_to_rank:{model_id:'demo-products-ltr',params:{query_text:'carry groceries on my bike'}}}}}})))
+  +outcome('Outcome: what this Serverless project returns today','live',l=>`<table><tr><th>Call</th><th class="r">Status</th><th>Response</th></tr>
+   <tr><td><code>GET _ml/trained_models</code></td><td class="r">${l.ml_api.status}</td><td><code>${esc((l.ml_api.body||{}).error||'')}</code></td></tr>
+   <tr><td><code>GET _ml/info</code></td><td class="r">${l.ml_info.status}</td><td><code>${esc(l.ml_info.reason||'')}</code></td></tr>
+   <tr><td>Rescore with <code>learning_to_rank</code></td><td class="r">${l.ltr_rescorer.status}</td><td><code>${esc(l.ltr_rescorer.type||'')}: ${esc(l.ltr_rescorer.reason||'')}</code></td></tr></table>
+   <p style="margin:10px 0 0;font-size:14px;color:var(--mut)">The rescorer syntax is accepted here and fails only because no model exists to load. Nothing on this project can upload one.</p>`),
+ watch:['Not verified here: whether a <code>semantic</code> query works as a feature extractor on your ECH version. If the upload or first rescore rejects it, drop <code>semantic_jina</code>, retrain, and re-upload.','Feature queries must return the same values on ECH as in training, so run 17_ltr_enrich.py against that cluster too.','Eland serialises this model locally without error. The upload and the live rescore on ECH were not run for this demo.']},
+
+{t:'Wrap: when to use what',s:'Boost, reranker, or learned ranker',
+ goal:'Three tools reorder results. They differ in what they need and what they can learn.',
+ say:['“Start with the cheapest tool that fixes the problem, and move up when the formula stops scaling.”'],
+ body:()=>panel('Choosing an approach',`<table><tr><th>Approach</th><th>Needs</th><th>Strength</th><th>Limit</th></tr>
+  <tr><td>Hand-weighted boost (<code>rescorer</code>)</td><td>A few numeric fields</td><td>Runs anywhere, easy to explain</td><td>One formula for every query; re-tune by hand</td></tr>
+  <tr><td>Semantic reranker (<code>text_similarity_reranker</code>, Demo 1)</td><td>An inference endpoint</td><td>Better text relevance with no training data</td><td>Does not know your business signals</td></tr>
+  <tr><td>Learning to Rank</td><td>Judgments, features, an ML node, ECH or self-managed</td><td>Learns weights and interactions from data</td><td>You own labels, retraining and monitoring</td></tr></table>`)
+  +panel('What to bring to a real project',`<ul style="margin:0;padding-left:20px"><li>Real judgments: click and purchase logs with position bias handled, or human raters.</li><li>A feature list you can compute at query time within your latency budget.</li><li>A holdout of queries and a metric you agree on before training.</li><li>A retraining and rollback plan, because behaviour drifts.</li></ul>`),
+ watch:['The two rerankers can stack: reranker for text relevance first, then a learned model for business signals. This demo did not build or measure that combination.']}
+
+];
+
+function render(){
+  const s=steps[state.step];state.seen.add(state.step);
+  $('#prog').style.width=((state.step+1)/steps.length*100)+'%';
+  $('#steps').innerHTML=steps.map((x,i)=>`<button class="stepbtn ${i===state.step?'on':''} ${state.seen.has(i)&&i!==state.step?'done':''}" data-go="${i}" ${i===state.step?'aria-current="step"':''}><span class="num">${i+1}</span><span>${esc(x.t)}<small>${esc(x.s)}</small></span></button>`).join('');
+  $('#main').innerHTML=`<div class="kick">Step ${state.step+1} of ${steps.length}</div><h2>${esc(s.t)}</h2><p class="goal">${esc(s.goal)}</p>`
+   +panel('Say',s.say.map(x=>`<p>${esc(x)}</p>`).join(''),'say')
+   +s.body()
+   +(s.watch&&s.watch.length?panel('Watch-outs',`<ul>${s.watch.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`,'watch'):'')
+   +`<div class="nav2"><button class="big ghost" data-dir="-1" ${state.step===0?'disabled':''}>&larr; Back</button><button class="big" data-dir="1" ${state.step===steps.length-1?'disabled':''}>Next &rarr;</button></div>
+   <div class="foot">${D.captured?`Live steps were captured from the cluster and training results were computed locally on ${esc(D.captured)}. Grades are simulated. API key and hostnames are not included.`:'No captured results yet, so only the calls are shown.'}</div>`;
+}
+function go(i){state.step=Math.max(0,Math.min(steps.length-1,i));history.replaceState(null,'','#'+(state.step+1));render();$('#main').focus({preventScroll:true});window.scrollTo({top:0});}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.go!==undefined)go(+t.dataset.go);
+  else if(t.dataset.dir)go(state.step+ +t.dataset.dir);
+  else if(t.dataset.wt!==undefined){state.wt=+t.dataset.wt;render();}
+  else if(t.dataset.sq!==undefined){state.sq=+t.dataset.sq;render();}
+  else if(t.dataset.copy!==undefined){navigator.clipboard&&navigator.clipboard.writeText(t.dataset.copy).then(()=>{t.textContent='Copied';setTimeout(()=>t.textContent='Copy',1200)}).catch(()=>{});}
+  else if(t.id==='theme'){const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark';}
+});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(state.step+1);if(e.key==='ArrowLeft')go(state.step-1);});
+const h0=parseInt((location.hash||'').slice(1),10);if(h0>=1&&h0<=steps.length)state.step=h0-1;
+addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1),10);if(n>=1&&n<=steps.length){state.step=n-1;render();}});
+render();
+</script>
+</body>
+</html>

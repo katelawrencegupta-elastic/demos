@@ -1,0 +1,1075 @@
+{
+ "captured": "2026-12-07T17:01:41Z",
+ "meta": {
+  "index": "products-jina",
+  "pool": 30,
+  "queries": 76,
+  "rows": 2280,
+  "feature_names": [
+   "bm25_description",
+   "bm25_name",
+   "semantic_jina",
+   "rating",
+   "price",
+   "units_sold",
+   "return_rate"
+  ],
+  "feature_queries": {
+   "bm25_description": {
+    "match": {
+     "description": "{{q}}"
+    }
+   },
+   "bm25_name": {
+    "match": {
+     "name": "{{q}}"
+    }
+   },
+   "semantic_jina": {
+    "semantic": {
+     "field": "description_semantic",
+     "query": "{{q}}"
+    }
+   },
+   "rating": {
+    "function_score": {
+     "query": {
+      "match_all": {}
+     },
+     "field_value_factor": {
+      "field": "rating",
+      "missing": 0
+     },
+     "boost_mode": "replace"
+    }
+   },
+   "price": {
+    "function_score": {
+     "query": {
+      "match_all": {}
+     },
+     "field_value_factor": {
+      "field": "price",
+      "missing": 0
+     },
+     "boost_mode": "replace"
+    }
+   },
+   "units_sold": {
+    "function_score": {
+     "query": {
+      "match_all": {}
+     },
+     "field_value_factor": {
+      "field": "units_sold",
+      "missing": 0
+     },
+     "boost_mode": "replace"
+    }
+   },
+   "return_rate": {
+    "function_score": {
+     "query": {
+      "match_all": {}
+     },
+     "field_value_factor": {
+      "field": "return_rate",
+      "missing": 0
+     },
+     "boost_mode": "replace"
+    }
+   }
+  },
+  "grade_counts": {
+   "0": 1115,
+   "1": 451,
+   "2": 419,
+   "3": 295
+  },
+  "label_source": "simulated shopper behaviour (utility = topical fit + rating + popularity - returns + noise); no real click logs"
+ },
+ "k": 10,
+ "split": {
+  "train_queries": 57,
+  "test_queries": 19,
+  "seed": 11
+ },
+ "blend_weights": {
+  "units_ln1p": 0.002,
+  "rating": 0.03,
+  "tuned_on": "training queries only"
+ },
+ "heldout": {
+  "baseline": 0.5331,
+  "blend_live": 0.6909,
+  "blend_local": 0.6909,
+  "xgb": 0.8461
+ },
+ "heldout_wins": {
+  "xgb_vs_baseline": 17,
+  "xgb_ties": 0,
+  "xgb_losses": 2,
+  "blend_vs_baseline_wins": 16,
+  "blend_losses": 3
+ },
+ "cv5": {
+  "baseline": {
+   "mean": 0.5586,
+   "sd": 0.1759
+  },
+  "blend": {
+   "mean": 0.7018,
+   "sd": 0.1422
+  },
+  "xgb": {
+   "mean": 0.8285,
+   "sd": 0.1122
+  }
+ },
+ "importance": [
+  {
+   "feature": "rating",
+   "share": 0.4118
+  },
+  {
+   "feature": "return_rate",
+   "share": 0.2757
+  },
+  {
+   "feature": "semantic_jina",
+   "share": 0.1853
+  },
+  {
+   "feature": "units_sold",
+   "share": 0.0408
+  },
+  {
+   "feature": "bm25_name",
+   "share": 0.0368
+  },
+  {
+   "feature": "bm25_description",
+   "share": 0.0302
+  },
+  {
+   "feature": "price",
+   "share": 0.0193
+  }
+ ],
+ "featured": [
+  {
+   "label": "largest gain",
+   "query": "carry groceries on my bike",
+   "ndcg": {
+    "baseline": 0.17,
+    "blend_live": 0.458,
+    "xgb": 0.849
+   },
+   "baseline": [
+    {
+     "sku": "SKU-1029",
+     "name": "Pathfinder 20 Folding Bike",
+     "sub": "kids bikes",
+     "grade": 0,
+     "rating": 3.1,
+     "units": 7,
+     "price": 143.25
+    },
+    {
+     "sku": "SKU-0615",
+     "name": "Kestrel Dry Pannier Pair 20L",
+     "sub": "panniers and bike bags",
+     "grade": 0,
+     "rating": 3.9,
+     "units": 12,
+     "price": 149.0
+    },
+    {
+     "sku": "SKU-1026",
+     "name": "Petal 20 Step-Through Cruiser",
+     "sub": "kids bikes",
+     "grade": 2,
+     "rating": 4.5,
+     "units": 2,
+     "price": 199.0
+    },
+    {
+     "sku": "SKU-1021",
+     "name": "Trail Jr 16 Geared Bike",
+     "sub": "kids bikes",
+     "grade": 0,
+     "rating": 4.4,
+     "units": 13,
+     "price": 189.0
+    },
+    {
+     "sku": "SKU-0876",
+     "name": "Spokewell Bike Basket Pet Carrier",
+     "sub": "pet travel carriers",
+     "grade": 2,
+     "rating": 3.9,
+     "units": 16,
+     "price": 58.0
+    }
+   ],
+   "blend": [
+    {
+     "sku": "SKU-1025",
+     "name": "Trail Pro 24 Mountain Bike",
+     "sub": "kids bikes",
+     "grade": 1,
+     "rating": 4.8,
+     "units": 14,
+     "price": 329.0
+    },
+    {
+     "sku": "SKU-1023",
+     "name": "Scout 20 Hybrid Bike",
+     "sub": "kids bikes",
+     "grade": 1,
+     "rating": 4.7,
+     "units": 3,
+     "price": 249.99
+    },
+    {
+     "sku": "SKU-1020",
+     "name": "Starter 12 Balance Bike",
+     "sub": "kids bikes",
+     "grade": 1,
+     "rating": 4.6,
+     "units": 6,
+     "price": 79.99
+    },
+    {
+     "sku": "SKU-0612",
+     "name": "Tessellate Pair Front Touring Panniers",
+     "sub": "panniers and bike bags",
+     "grade": 3,
+     "rating": 4.8,
+     "units": 41,
+     "price": 189.0
+    },
+    {
+     "sku": "SKU-1026",
+     "name": "Petal 20 Step-Through Cruiser",
+     "sub": "kids bikes",
+     "grade": 2,
+     "rating": 4.5,
+     "units": 2,
+     "price": 199.0
+    }
+   ],
+   "xgb": [
+    {
+     "sku": "SKU-0612",
+     "name": "Tessellate Pair Front Touring Panniers",
+     "sub": "panniers and bike bags",
+     "grade": 3,
+     "rating": 4.8,
+     "units": 41,
+     "price": 189.0
+    },
+    {
+     "sku": "SKU-0610",
+     "name": "Ridgeline Trekker 28L Rear Pannier",
+     "sub": "panniers and bike bags",
+     "grade": 3,
+     "rating": 4.6,
+     "units": 37,
+     "price": 129.95
+    },
+    {
+     "sku": "SKU-1025",
+     "name": "Trail Pro 24 Mountain Bike",
+     "sub": "kids bikes",
+     "grade": 1,
+     "rating": 4.8,
+     "units": 14,
+     "price": 329.0
+    },
+    {
+     "sku": "SKU-0614",
+     "name": "Quillon Handlebar Roll 14L",
+     "sub": "panniers and bike bags",
+     "grade": 3,
+     "rating": 4.5,
+     "units": 11,
+     "price": 74.99
+    },
+    {
+     "sku": "SKU-1023",
+     "name": "Scout 20 Hybrid Bike",
+     "sub": "kids bikes",
+     "grade": 1,
+     "rating": 4.7,
+     "units": 3,
+     "price": 249.99
+    }
+   ]
+  },
+  {
+   "label": "median gain",
+   "query": "feed my cat while I'm away for the weekend",
+   "ndcg": {
+    "baseline": 0.426,
+    "blend_live": 0.497,
+    "xgb": 0.71
+   },
+   "baseline": [
+    {
+     "sku": "SKU-0896",
+     "name": "Slim PC-Mini",
+     "sub": "automatic pet feeders",
+     "grade": 1,
+     "rating": 3.4,
+     "units": 2,
+     "price": 24.99
+    },
+    {
+     "sku": "SKU-0893",
+     "name": "Gridlock Dual Bowl GD-2",
+     "sub": "automatic pet feeders",
+     "grade": 0,
+     "rating": 4.8,
+     "units": 5,
+     "price": 129.0
+    },
+    {
+     "sku": "SKU-0899",
+     "name": "Battery Clip Feeder KB-Lite",
+     "sub": "automatic pet feeders",
+     "grade": 0,
+     "rating": 3.2,
+     "units": 6,
+     "price": 41.0
+    },
+    {
+     "sku": "SKU-0902",
+     "name": "Whirlaway Flutter Wand WF-200",
+     "sub": "dog and cat toys",
+     "grade": 1,
+     "rating": 4.5,
+     "units": 5,
+     "price": 12.49
+    },
+    {
+     "sku": "SKU-0892",
+     "name": "Nestora Mini Timer Feeder NT-200",
+     "sub": "automatic pet feeders",
+     "grade": 2,
+     "rating": 3.9,
+     "units": 5,
+     "price": 34.5
+    }
+   ],
+   "blend": [
+    {
+     "sku": "SKU-0893",
+     "name": "Gridlock Dual Bowl GD-2",
+     "sub": "automatic pet feeders",
+     "grade": 0,
+     "rating": 4.8,
+     "units": 5,
+     "price": 129.0
+    },
+    {
+     "sku": "SKU-0950",
+     "name": "Senior Ease Low-Step Cat Tree",
+     "sub": "cat trees",
+     "grade": 1,
+     "rating": 4.8,
+     "units": 5,
+     "price": 72.99
+    },
+    {
+     "sku": "SKU-0931",
+     "name": "Hollow Ridge Self-Cleaning Litter Pod X3",
+     "sub": "litter boxes",
+     "grade": 2,
+     "rating": 4.6,
+     "units": 14,
+     "price": 189.99
+    },
+    {
+     "sku": "SKU-0941",
+     "name": "Summit 72 Multi-Level Cat Tower",
+     "sub": "cat trees",
+     "grade": 2,
+     "rating": 4.6,
+     "units": 5,
+     "price": 189.99
+    },
+    {
+     "sku": "SKU-0902",
+     "name": "Whirlaway Flutter Wand WF-200",
+     "sub": "dog and cat toys",
+     "grade": 1,
+     "rating": 4.5,
+     "units": 5,
+     "price": 12.49
+    }
+   ],
+   "xgb": [
+    {
+     "sku": "SKU-0931",
+     "name": "Hollow Ridge Self-Cleaning Litter Pod X3",
+     "sub": "litter boxes",
+     "grade": 2,
+     "rating": 4.6,
+     "units": 14,
+     "price": 189.99
+    },
+    {
+     "sku": "SKU-0900",
+     "name": "Ember Glass EG-Vision",
+     "sub": "automatic pet feeders",
+     "grade": 2,
+     "rating": 4.7,
+     "units": 7,
+     "price": 199.95
+    },
+    {
+     "sku": "SKU-0941",
+     "name": "Summit 72 Multi-Level Cat Tower",
+     "sub": "cat trees",
+     "grade": 2,
+     "rating": 4.6,
+     "units": 5,
+     "price": 189.99
+    },
+    {
+     "sku": "SKU-0938",
+     "name": "Quillon Monarch Smart Scale Hybrid Pan",
+     "sub": "litter boxes",
+     "grade": 3,
+     "rating": 4.5,
+     "units": 7,
+     "price": 219.0
+    },
+    {
+     "sku": "SKU-0891",
+     "name": "Chrono 4L Smart Feeder",
+     "sub": "automatic pet feeders",
+     "grade": 2,
+     "rating": 4.6,
+     "units": 14,
+     "price": 89.99
+    }
+   ]
+  },
+  {
+   "label": "smallest gain",
+   "query": "protect my knees on steep descents",
+   "ndcg": {
+    "baseline": 0.79,
+    "blend_live": 0.73,
+    "xgb": 0.716
+   },
+   "baseline": [
+    {
+     "sku": "SKU-0627",
+     "name": "Tessera Mountain Relief",
+     "sub": "bike saddles",
+     "grade": 3,
+     "rating": 4.4,
+     "units": 65,
+     "price": 98.0
+    },
+    {
+     "sku": "SKU-0174",
+     "name": "Stoneleaf Anvil Shock Trekking Pole",
+     "sub": "trekking poles",
+     "grade": 3,
+     "rating": 4.5,
+     "units": 14,
+     "price": 74.5
+    },
+    {
+     "sku": "SKU-0057",
+     "name": "Seatpost Elite 27.2 mm Dropper",
+     "sub": null,
+     "grade": 2,
+     "rating": 4.7,
+     "units": 185,
+     "price": 149.99
+    },
+    {
+     "sku": "SKU-0572",
+     "name": "Trailguard Convertible",
+     "sub": "bike helmets",
+     "grade": 3,
+     "rating": 4.4,
+     "units": 13,
+     "price": 139.0
+    },
+    {
+     "sku": "SKU-1025",
+     "name": "Trail Pro 24 Mountain Bike",
+     "sub": "kids bikes",
+     "grade": 2,
+     "rating": 4.8,
+     "units": 14,
+     "price": 329.0
+    }
+   ],
+   "blend": [
+    {
+     "sku": "SKU-0057",
+     "name": "Seatpost Elite 27.2 mm Dropper",
+     "sub": null,
+     "grade": 2,
+     "rating": 4.7,
+     "units": 185,
+     "price": 149.99
+    },
+    {
+     "sku": "SKU-1025",
+     "name": "Trail Pro 24 Mountain Bike",
+     "sub": "kids bikes",
+     "grade": 2,
+     "rating": 4.8,
+     "units": 14,
+     "price": 329.0
+    },
+    {
+     "sku": "SKU-0174",
+     "name": "Stoneleaf Anvil Shock Trekking Pole",
+     "sub": "trekking poles",
+     "grade": 3,
+     "rating": 4.5,
+     "units": 14,
+     "price": 74.5
+    },
+    {
+     "sku": "SKU-0627",
+     "name": "Tessera Mountain Relief",
+     "sub": "bike saddles",
+     "grade": 3,
+     "rating": 4.4,
+     "units": 65,
+     "price": 98.0
+    },
+    {
+     "sku": "SKU-0090",
+     "name": "Tempest Ultra Jacket",
+     "sub": "rain shells and outdoor jackets",
+     "grade": 0,
+     "rating": 4.8,
+     "units": 0,
+     "price": 289.0
+    }
+   ],
+   "xgb": [
+    {
+     "sku": "SKU-0057",
+     "name": "Seatpost Elite 27.2 mm Dropper",
+     "sub": null,
+     "grade": 2,
+     "rating": 4.7,
+     "units": 185,
+     "price": 149.99
+    },
+    {
+     "sku": "SKU-1025",
+     "name": "Trail Pro 24 Mountain Bike",
+     "sub": "kids bikes",
+     "grade": 2,
+     "rating": 4.8,
+     "units": 14,
+     "price": 329.0
+    },
+    {
+     "sku": "SKU-0174",
+     "name": "Stoneleaf Anvil Shock Trekking Pole",
+     "sub": "trekking poles",
+     "grade": 3,
+     "rating": 4.5,
+     "units": 14,
+     "price": 74.5
+    },
+    {
+     "sku": "SKU-0591",
+     "name": "Trailpin 300 Flat Pedal",
+     "sub": "bike pedals",
+     "grade": 3,
+     "rating": 4.6,
+     "units": 9,
+     "price": 64.99
+    },
+    {
+     "sku": "SKU-0572",
+     "name": "Trailguard Convertible",
+     "sub": "bike helmets",
+     "grade": 3,
+     "rating": 4.4,
+     "units": 13,
+     "price": 139.0
+    }
+   ]
+  }
+ ],
+ "eland": {
+  "trees": 120,
+  "compressed_bytes": 14792,
+  "eland_serialised_ok": true
+ },
+ "per_query": [
+  {
+   "query": "see in the dark while camping",
+   "baseline": 0.365,
+   "blend_local": 0.707,
+   "xgb": 0.835,
+   "blend_live": 0.707
+  },
+  {
+   "query": "protect my knees on steep descents",
+   "baseline": 0.79,
+   "blend_local": 0.73,
+   "xgb": 0.716,
+   "blend_live": 0.73
+  },
+  {
+   "query": "chop vegetables safely and quickly",
+   "baseline": 0.443,
+   "blend_local": 0.53,
+   "xgb": 0.899,
+   "blend_live": 0.53
+  },
+  {
+   "query": "gift for someone who just started running",
+   "baseline": 0.162,
+   "blend_local": 0.333,
+   "xgb": 0.771,
+   "blend_live": 0.333
+  },
+  {
+   "query": "recover sore muscles after a race",
+   "baseline": 0.44,
+   "blend_local": 0.774,
+   "xgb": 0.792,
+   "blend_live": 0.774
+  },
+  {
+   "query": "start swimming laps for fitness",
+   "baseline": 0.359,
+   "blend_local": 0.703,
+   "xgb": 0.873,
+   "blend_live": 0.703
+  },
+  {
+   "query": "reduce noise while working in an open office",
+   "baseline": 0.78,
+   "blend_local": 0.842,
+   "xgb": 0.897,
+   "blend_live": 0.842
+  },
+  {
+   "query": "tidy the cables behind my desk",
+   "baseline": 0.535,
+   "blend_local": 0.55,
+   "xgb": 0.773,
+   "blend_live": 0.55
+  },
+  {
+   "query": "light for late-night reading at my desk",
+   "baseline": 0.407,
+   "blend_local": 0.738,
+   "xgb": 0.871,
+   "blend_live": 0.738
+  },
+  {
+   "query": "clean floors automatically",
+   "baseline": 0.68,
+   "blend_local": 0.803,
+   "xgb": 0.931,
+   "blend_live": 0.803
+  },
+  {
+   "query": "lower my heating bill automatically",
+   "baseline": 0.744,
+   "blend_local": 0.85,
+   "xgb": 0.97,
+   "blend_live": 0.85
+  },
+  {
+   "query": "carry groceries on my bike",
+   "baseline": 0.17,
+   "blend_local": 0.458,
+   "xgb": 0.849,
+   "blend_live": 0.458
+  },
+  {
+   "query": "protect my head when commuting by bike",
+   "baseline": 0.372,
+   "blend_local": 0.522,
+   "xgb": 0.643,
+   "blend_live": 0.522
+  },
+  {
+   "query": "movie night sound for the living room",
+   "baseline": 0.762,
+   "blend_local": 0.823,
+   "xgb": 0.919,
+   "blend_live": 0.823
+  },
+  {
+   "query": "feed my cat while I'm away for the weekend",
+   "baseline": 0.426,
+   "blend_local": 0.497,
+   "xgb": 0.71,
+   "blend_live": 0.497
+  },
+  {
+   "query": "track my dog if he runs off",
+   "baseline": 0.465,
+   "blend_local": 0.863,
+   "xgb": 0.927,
+   "blend_live": 0.863
+  },
+  {
+   "query": "baby monitor with video and temperature",
+   "baseline": 0.864,
+   "blend_local": 0.75,
+   "xgb": 0.829,
+   "blend_live": 0.75
+  },
+  {
+   "query": "safe seat for a newborn car ride",
+   "baseline": 0.841,
+   "blend_local": 0.838,
+   "xgb": 0.951,
+   "blend_live": 0.838
+  },
+  {
+   "query": "get my kid into science",
+   "baseline": 0.527,
+   "blend_local": 0.817,
+   "xgb": 0.922,
+   "blend_live": 0.817
+  }
+ ],
+ "model": {
+  "objective": "rank:ndcg",
+  "n_estimators": 120,
+  "max_depth": 4,
+  "learning_rate": 0.1
+ },
+ "live": {
+  "queries": {
+   "carry groceries on my bike": {
+    "hybrid": {
+     "took": 47,
+     "hits": [
+      {
+       "sku": "SKU-1029",
+       "name": "Pathfinder 20 Folding Bike",
+       "sub": "kids bikes",
+       "rating": 3.1,
+       "units": 7,
+       "score": 0.0308
+      },
+      {
+       "sku": "SKU-0615",
+       "name": "Kestrel Dry Pannier Pair 20L",
+       "sub": "panniers and bike bags",
+       "rating": 3.9,
+       "units": 12,
+       "score": 0.0296
+      },
+      {
+       "sku": "SKU-1026",
+       "name": "Petal 20 Step-Through Cruiser",
+       "sub": "kids bikes",
+       "rating": 4.5,
+       "units": 2,
+       "score": 0.0284
+      },
+      {
+       "sku": "SKU-1021",
+       "name": "Trail Jr 16 Geared Bike",
+       "sub": "kids bikes",
+       "rating": 4.4,
+       "units": 13,
+       "score": 0.0278
+      },
+      {
+       "sku": "SKU-0876",
+       "name": "Spokewell Bike Basket Pet Carrier",
+       "sub": "pet travel carriers",
+       "rating": 3.9,
+       "units": 16,
+       "score": 0.0278
+      }
+     ]
+    },
+    "blend": {
+     "took": 28,
+     "hits": [
+      {
+       "sku": "SKU-1025",
+       "name": "Trail Pro 24 Mountain Bike",
+       "sub": "kids bikes",
+       "rating": 4.8,
+       "units": 14,
+       "score": 0.1767
+      },
+      {
+       "sku": "SKU-1023",
+       "name": "Scout 20 Hybrid Bike",
+       "sub": "kids bikes",
+       "rating": 4.7,
+       "units": 3,
+       "score": 0.1701
+      },
+      {
+       "sku": "SKU-1020",
+       "name": "Starter 12 Balance Bike",
+       "sub": "kids bikes",
+       "rating": 4.6,
+       "units": 6,
+       "score": 0.1696
+      },
+      {
+       "sku": "SKU-0612",
+       "name": "Tessellate Pair Front Touring Panniers",
+       "sub": "panniers and bike bags",
+       "rating": 4.8,
+       "units": 41,
+       "score": 0.1676
+      },
+      {
+       "sku": "SKU-1026",
+       "name": "Petal 20 Step-Through Cruiser",
+       "sub": "kids bikes",
+       "rating": 4.5,
+       "units": 2,
+       "score": 0.1656
+      }
+     ]
+    }
+   },
+   "feed my cat while I'm away for the weekend": {
+    "hybrid": {
+     "took": 27,
+     "hits": [
+      {
+       "sku": "SKU-0896",
+       "name": "Slim PC-Mini",
+       "sub": "automatic pet feeders",
+       "rating": 3.4,
+       "units": 2,
+       "score": 0.0328
+      },
+      {
+       "sku": "SKU-0893",
+       "name": "Gridlock Dual Bowl GD-2",
+       "sub": "automatic pet feeders",
+       "rating": 4.8,
+       "units": 5,
+       "score": 0.0318
+      },
+      {
+       "sku": "SKU-0899",
+       "name": "Battery Clip Feeder KB-Lite",
+       "sub": "automatic pet feeders",
+       "rating": 3.2,
+       "units": 6,
+       "score": 0.0308
+      },
+      {
+       "sku": "SKU-0902",
+       "name": "Whirlaway Flutter Wand WF-200",
+       "sub": "dog and cat toys",
+       "rating": 4.5,
+       "units": 5,
+       "score": 0.0295
+      },
+      {
+       "sku": "SKU-0892",
+       "name": "Nestora Mini Timer Feeder NT-200",
+       "sub": "automatic pet feeders",
+       "rating": 3.9,
+       "units": 5,
+       "score": 0.0291
+      }
+     ]
+    },
+    "blend": {
+     "took": 29,
+     "hits": [
+      {
+       "sku": "SKU-0893",
+       "name": "Gridlock Dual Bowl GD-2",
+       "sub": "automatic pet feeders",
+       "rating": 4.8,
+       "units": 5,
+       "score": 0.1793
+      },
+      {
+       "sku": "SKU-0950",
+       "name": "Senior Ease Low-Step Cat Tree",
+       "sub": "cat trees",
+       "rating": 4.8,
+       "units": 5,
+       "score": 0.1723
+      },
+      {
+       "sku": "SKU-0931",
+       "name": "Hollow Ridge Self-Cleaning Litter Pod X3",
+       "sub": "litter boxes",
+       "rating": 4.6,
+       "units": 14,
+       "score": 0.172
+      },
+      {
+       "sku": "SKU-0941",
+       "name": "Summit 72 Multi-Level Cat Tower",
+       "sub": "cat trees",
+       "rating": 4.6,
+       "units": 5,
+       "score": 0.1706
+      },
+      {
+       "sku": "SKU-0902",
+       "name": "Whirlaway Flutter Wand WF-200",
+       "sub": "dog and cat toys",
+       "rating": 4.5,
+       "units": 5,
+       "score": 0.1681
+      }
+     ]
+    }
+   },
+   "protect my knees on steep descents": {
+    "hybrid": {
+     "took": 29,
+     "hits": [
+      {
+       "sku": "SKU-0627",
+       "name": "Tessera Mountain Relief",
+       "sub": "bike saddles",
+       "rating": 4.4,
+       "units": 65,
+       "score": 0.0323
+      },
+      {
+       "sku": "SKU-0174",
+       "name": "Stoneleaf Anvil Shock Trekking Pole",
+       "sub": "trekking poles",
+       "rating": 4.5,
+       "units": 14,
+       "score": 0.0323
+      },
+      {
+       "sku": "SKU-0057",
+       "name": "Seatpost Elite 27.2 mm Dropper",
+       "sub": null,
+       "rating": 4.7,
+       "units": 185,
+       "score": 0.0306
+      },
+      {
+       "sku": "SKU-0572",
+       "name": "Trailguard Convertible",
+       "sub": "bike helmets",
+       "rating": 4.4,
+       "units": 13,
+       "score": 0.0302
+      },
+      {
+       "sku": "SKU-1025",
+       "name": "Trail Pro 24 Mountain Bike",
+       "sub": "kids bikes",
+       "rating": 4.8,
+       "units": 14,
+       "score": 0.0287
+      }
+     ]
+    },
+    "blend": {
+     "took": 26,
+     "hits": [
+      {
+       "sku": "SKU-0057",
+       "name": "Seatpost Elite 27.2 mm Dropper",
+       "sub": null,
+       "rating": 4.7,
+       "units": 185,
+       "score": 0.182
+      },
+      {
+       "sku": "SKU-1025",
+       "name": "Trail Pro 24 Mountain Bike",
+       "sub": "kids bikes",
+       "rating": 4.8,
+       "units": 14,
+       "score": 0.1781
+      },
+      {
+       "sku": "SKU-0174",
+       "name": "Stoneleaf Anvil Shock Trekking Pole",
+       "sub": "trekking poles",
+       "rating": 4.5,
+       "units": 14,
+       "score": 0.1727
+      },
+      {
+       "sku": "SKU-0627",
+       "name": "Tessera Mountain Relief",
+       "sub": "bike saddles",
+       "rating": 4.4,
+       "units": 65,
+       "score": 0.1726
+      },
+      {
+       "sku": "SKU-0090",
+       "name": "Tempest Ultra Jacket",
+       "sub": "rain shells and outdoor jackets",
+       "rating": 4.8,
+       "units": 0,
+       "score": 0.1705
+      }
+     ]
+    }
+   }
+  },
+  "ml_api": {
+   "status": 400,
+   "body": {
+    "error": "no handler found for uri [/_ml/trained_models] and method [GET]"
+   }
+  },
+  "ltr_rescorer": {
+   "status": 404,
+   "reason": "Could not find trained model [demo-products-ltr]",
+   "type": "resource_not_found_exception"
+  },
+  "ml_info": {
+   "status": 410,
+   "reason": "Request for uri [/_ml/info] with method [GET] exists but is not available when running in serverless mode"
+  },
+  "enriched": [
+   {
+    "name": "City Grid Reversible Play Mat SF-6",
+    "rating": 4.5,
+    "sku": "SKU-1039",
+    "units_sold": 746,
+    "return_rate": 0.0147
+   },
+   {
+    "name": "Paleo Dig and Fossil Lab",
+    "rating": 4.7,
+    "sku": "SKU-0999",
+    "units_sold": 684,
+    "return_rate": 0.0161
+   },
+   {
+    "name": "MG-Twist 40",
+    "rating": 4.5,
+    "sku": "SKU-0247",
+    "units_sold": 506,
+    "return_rate": 0.0435
+   }
+  ]
+ }
+}

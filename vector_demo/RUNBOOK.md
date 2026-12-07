@@ -16,6 +16,14 @@ Cluster: Elastic Serverless (Search project), 9.7.0. Kibana URL = ES URL with `.
     python3 06_expand_catalog.py 14   # generate ~1,200 more products (14 parallel workers, ~10 min)
     python3 07_load_parallel.py       # load the new products into all five product indices
     python3 09_fix_base.py            # repairs 18 seed products that had no description; normalises categories
+    # Learning to Rank use case (needs the venv: macOS also needs `brew install libomp` for XGBoost):
+    python3 -m venv .venv && .venv/bin/pip install -r requirements-ltr.txt   # Python 3.13; Eland does not build on 3.14 yet
+    python3 17_ltr_enrich.py                  # adds units_sold + return_rate to products-jina from the orders data
+    python3 18_ltr_build_dataset.py           # 76 queries x top-30 hybrid candidates, features from the cluster, SIMULATED grades -> data/ltr_dataset.json
+    .venv/bin/python 19_ltr_train_eval.py     # trains XGBoost, NDCG@10 vs hybrid + hand-weighted boost (live) -> data/ltr_results.json, data/ltr_xgb.json
+    python3 21_capture_ltr.py                 # runs the live calls, merges real responses into ltr_results.json
+    python3 build_ltr_walkthrough.py          # writes ltr_walkthrough.html
+    .venv/bin/python 20_ltr_upload_eland.py --dry-run   # builds the LTR config offline; a real upload needs an ECH/self-managed cluster
     # Demo 1 walkthrough page:
     python3 08_capture_demo1.py       # runs every Demo 1 call, saves real outcomes to data/demo1_results.json
     python3 build_walkthrough.py      # writes demo1_walkthrough.html (open it in a browser; arrow keys step through)
@@ -52,6 +60,14 @@ Cluster: Elastic Serverless (Search project), 9.7.0. Kibana URL = ES URL with `.
 ### MCP + A2A (Agent Builder, Kibana)
 - MCP: `POST $KB_URL/api/agent_builder/mcp` (needs `Accept: application/json, text/event-stream`). 25 tools exposed, including your `demo_search_products` and `demo_search_docs`, ES|QL, index explorer.
 - A2A: agent card at `/api/agent_builder/a2a/elastic-ai-agent.json`; `message/send` JSON-RPC at `/api/agent_builder/a2a/elastic-ai-agent`.
+
+### Learning to Rank (optional segment, about 8 min; console/04_learning_to_rank.console, ltr_walkthrough.html)
+- **What is live and what is not.** On this Serverless project `PUT _ml/trained_models` has no handler and `GET _ml/info` returns "not available when running in serverless mode", so a trained model cannot be uploaded. The `learning_to_rank` rescorer syntax IS accepted: with no model it returns 404 "Could not find trained model". So: baseline and hand-weighted boost run live; the XGBoost model is trained and scored locally; upload and rescore are shown for ECH/self-managed and were NOT run.
+- **The grades are simulated.** No click logs exist, so grades come from a shopper-behaviour model (topical fit from a second embedding model + rating + popularity - returns + noise). The learned model partly rediscovers that recipe. Present the numbers as mechanics and effect size, never as expected lift. Say "simulated" when you show one.
+- Last run, 19 held-out queries, NDCG@10: hybrid 0.533, hand-weighted boost 0.691 (live), learned 0.846. 5-fold CV over all 76 queries: 0.559 / 0.702 / 0.829. The learned ranker beat the baseline on 17 of 19 held-out queries and lost on 2. Re-run 19 to refresh; numbers shift if the data changes.
+- Hand-weighted weights (0.002 on ln1p units, 0.03 on rating) came from a grid search on training queries only, so the comparison is against a tuned boost, not a strawman.
+- Unverified on ECH: whether a `semantic` query works as an LTR feature extractor on your version. If the upload or first rescore rejects it, drop `semantic_jina` from `FEATURES` in 18, rerun 18 and 19, re-upload.
+- Needs an Enterprise licence and an ML node on the target cluster, and `17_ltr_enrich.py` run against that cluster so feature queries match training.
 
 ## Fallbacks
 - If a model endpoint is slow, swap to `.anthropic-claude-5.5-haiku-*` or `.google-gemini-3.5-flash-lite-*`.
