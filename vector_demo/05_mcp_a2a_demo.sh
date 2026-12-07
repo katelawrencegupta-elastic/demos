@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 # SEGMENT 4: MCP + A2A. Needs ELASTIC_API_KEY and KB_URL exported.
 set -euo pipefail
+# Load ES_URL / KB_URL / ELASTIC_API_KEY from .env next to this script if present.
+cd "$(dirname "$0")"
+if [ -f .env ]; then set -a; . ./.env; set +a; fi
+: "${ELASTIC_API_KEY:?set ELASTIC_API_KEY (see .env.example)}"
+: "${KB_URL:?set KB_URL (see .env.example)}"
+KB_URL="${KB_URL%/}"
 H=(-H "Authorization: ApiKey $ELASTIC_API_KEY" -H "kbn-xsrf: true" -H "Content-Type: application/json")
 echo "== A2A agent card =="; curl -s "${H[@]}" "$KB_URL/api/agent_builder/a2a/elastic-ai-agent.json" | python3 -m json.tool | head -40
 echo "== A2A message/send =="
