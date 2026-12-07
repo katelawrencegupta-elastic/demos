@@ -187,7 +187,7 @@ MLModel.import_ltr_model(es_client=es, model_id="demo-products-ltr",
    <tr><td><code>GET _ml/info</code></td><td class="r">${l.ml_info.status}</td><td><code>${esc(l.ml_info.reason||'')}</code></td></tr>
    <tr><td>Rescore with <code>learning_to_rank</code></td><td class="r">${l.ltr_rescorer.status}</td><td><code>${esc(l.ltr_rescorer.type||'')}: ${esc(l.ltr_rescorer.reason||'')}</code></td></tr></table>
    <p style="margin:10px 0 0;font-size:14px;color:var(--mut)">The rescorer syntax is accepted here and fails only because no model exists to load. Nothing on this project can upload one.</p>`),
- watch:['Not verified here: whether a <code>semantic</code> query works as a feature extractor on your ECH version. If the upload or first rescore rejects it, drop <code>semantic_jina</code>, retrain, and re-upload.','Feature queries must return the same values on ECH as in training, so run 17_ltr_enrich.py against that cluster too.','Eland serialises this model locally without error. The upload and the live rescore on ECH were not run for this demo.']},
+ watch:['Not verified here: whether a semantic query works as a feature extractor on your ECH version. If the upload or first rescore rejects it, drop semantic_jina, retrain, and re-upload.','Feature queries must return the same values on ECH as in training, so run 17_ltr_enrich.py against that cluster too.','Eland serialises this model locally without error. The upload and the live rescore on ECH were not run for this demo.']},
 
 {t:'Wrap: when to use what',s:'Boost, reranker, or learned ranker',
  goal:'Three tools reorder results. They differ in what they need and what they can learn.',

@@ -24,6 +24,11 @@ Cluster: Elastic Serverless (Search project), 9.7.0. Kibana URL = ES URL with `.
     python3 21_capture_ltr.py                 # runs the live calls, merges real responses into ltr_results.json
     python3 build_ltr_walkthrough.py          # writes ltr_walkthrough.html
     .venv/bin/python 20_ltr_upload_eland.py --dry-run   # builds the LTR config offline; a real upload needs an ECH/self-managed cluster
+    # Multilingual search use case (stdlib only, no venv):
+    python3 22_multilingual_generate.py       # LLM writes en/es/fr/de/ja names, summaries and one known-item query for 120 products (~4 min; 116 pass validation)
+    python3 23_multilingual_index.py          # products-multilingual: one doc per product per language (580 docs); --recreate to start clean
+    python3 24_capture_multilingual.py        # scores known-item search per language and method (~3 min) -> data/multilingual_results.json
+    python3 build_multilingual_walkthrough.py # writes multilingual_walkthrough.html
     # Demo 1 walkthrough page:
     python3 08_capture_demo1.py       # runs every Demo 1 call, saves real outcomes to data/demo1_results.json
     python3 build_walkthrough.py      # writes demo1_walkthrough.html (open it in a browser; arrow keys step through)
@@ -68,6 +73,15 @@ Cluster: Elastic Serverless (Search project), 9.7.0. Kibana URL = ES URL with `.
 - Hand-weighted weights (0.002 on ln1p units, 0.03 on rating) came from a grid search on training queries only, so the comparison is against a tuned boost, not a strawman.
 - Unverified on ECH: whether a `semantic` query works as an LTR feature extractor on your version. If the upload or first rescore rejects it, drop `semantic_jina` from `FEATURES` in 18, rerun 18 and 19, re-upload.
 - Needs an Enterprise licence and an ML node on the target cluster, and `17_ltr_enrich.py` run against that cluster so feature queries match training.
+
+### Multilingual search (optional segment, about 8 min; console/05_multilingual.console, multilingual_walkthrough.html)
+- **The data is machine-generated.** Translations and shopper queries were written by an LLM (`.anthropic-claude-5.5-haiku-completion`) and not reviewed by native speakers. Each query was written so one product answers it; scores are known-item retrieval over 116 products, not a general relevance benchmark. Say so when you show a number.
+- Part A queries the unchanged English catalog (1,254 products). MRR@10 for the four non-English languages: BM25 0.00 to 0.09 (104 of 116 Japanese queries return nothing), ELSER 0.02 to 0.21, Jina v5 small 0.65 to 0.71, OpenAI 3-large (BBQ) 0.76 to 0.80. English: Jina 0.79, OpenAI 0.82.
+- ELSER is an English-language model, and the numbers show it. The endpoint metadata does not list supported languages, so confirm a model's language list in its docs before promising a language.
+- Hybrid RRF scored below semantic alone in all four non-English languages (0.43 to 0.66): BM25 contributes noise when query and documents differ in language. It also scored below semantic alone in English here, so part of that effect is not about language. A multilingual reranker over the 20 hybrid candidates recovered to 0.70 to 0.78 (v2 multilingual) and 0.70 to 0.80 (v3). The reranker cannot recover targets the hybrid step dropped, and its latency and cost were not measured.
+- Part B (`products-multilingual`, one doc per product per language) is a much smaller, easier corpus, so its scores (MRR@10 about 0.93 to 0.96 with a language filter) are not comparable with Part A. Without a language filter only about 3 distinct products fill the top 10 (the same product once per language). `collapse` on `sku` restores 10 distinct products with the same MRR@10, but it collapses only the candidates of that request: size 10 gave about 6 products, so the example asks for 50.
+- BM25 in Part B uses the standard analyzer for every language. Language-specific analyzers and query-time language detection were not tried.
+- Scores move in the third decimal between capture runs (approximate nearest neighbour search). Treat one or two points as noise.
 
 ## Fallbacks
 - If a model endpoint is slow, swap to `.anthropic-claude-5.5-haiku-*` or `.google-gemini-3.5-flash-lite-*`.

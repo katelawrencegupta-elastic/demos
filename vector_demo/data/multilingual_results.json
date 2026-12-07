@@ -1,0 +1,2427 @@
+{
+ "captured": "2026-12-07T17:43:07Z",
+ "k": 10,
+ "llm": ".anthropic-claude-5.5-haiku-completion",
+ "languages": {
+  "en": "English",
+  "es": "Spanish",
+  "fr": "French",
+  "de": "German",
+  "ja": "Japanese"
+ },
+ "n_products": 116,
+ "catalog_size": 1254,
+ "multi_docs": 580,
+ "crossling": {
+  "en": {
+   "bm25": {
+    "n": 116,
+    "hit1": 0.4741,
+    "recall10": 0.8793,
+    "mrr10": 0.6237
+   },
+   "elser": {
+    "n": 116,
+    "hit1": 0.6897,
+    "recall10": 1.0,
+    "mrr10": 0.8062
+   },
+   "jina": {
+    "n": 116,
+    "hit1": 0.7069,
+    "recall10": 0.9828,
+    "mrr10": 0.7938
+   },
+   "openai": {
+    "n": 116,
+    "hit1": 0.7155,
+    "recall10": 1.0,
+    "mrr10": 0.822
+   },
+   "hybrid": {
+    "n": 116,
+    "hit1": 0.6466,
+    "recall10": 0.9569,
+    "mrr10": 0.7541
+   },
+   "rerank_v2_multilingual": {
+    "n": 116,
+    "hit1": 0.7672,
+    "recall10": 0.9914,
+    "mrr10": 0.8587
+   },
+   "rerank_v3": {
+    "n": 116,
+    "hit1": 0.819,
+    "recall10": 0.9914,
+    "mrr10": 0.8883
+   }
+  },
+  "es": {
+   "bm25": {
+    "n": 116,
+    "hit1": 0.0431,
+    "recall10": 0.0776,
+    "mrr10": 0.0511
+   },
+   "elser": {
+    "n": 116,
+    "hit1": 0.1034,
+    "recall10": 0.2672,
+    "mrr10": 0.1508
+   },
+   "jina": {
+    "n": 116,
+    "hit1": 0.4741,
+    "recall10": 0.9655,
+    "mrr10": 0.6456
+   },
+   "openai": {
+    "n": 116,
+    "hit1": 0.6121,
+    "recall10": 1.0,
+    "mrr10": 0.7581
+   },
+   "hybrid": {
+    "n": 116,
+    "hit1": 0.2931,
+    "recall10": 0.9052,
+    "mrr10": 0.4917
+   },
+   "rerank_v2_multilingual": {
+    "n": 116,
+    "hit1": 0.569,
+    "recall10": 0.9569,
+    "mrr10": 0.7049
+   },
+   "rerank_v3": {
+    "n": 116,
+    "hit1": 0.569,
+    "recall10": 0.9828,
+    "mrr10": 0.7048
+   }
+  },
+  "fr": {
+   "bm25": {
+    "n": 116,
+    "hit1": 0.0431,
+    "recall10": 0.1207,
+    "mrr10": 0.0604
+   },
+   "elser": {
+    "n": 116,
+    "hit1": 0.1638,
+    "recall10": 0.3103,
+    "mrr10": 0.2051
+   },
+   "jina": {
+    "n": 116,
+    "hit1": 0.5086,
+    "recall10": 0.9655,
+    "mrr10": 0.6602
+   },
+   "openai": {
+    "n": 116,
+    "hit1": 0.6897,
+    "recall10": 1.0,
+    "mrr10": 0.8
+   },
+   "hybrid": {
+    "n": 116,
+    "hit1": 0.2241,
+    "recall10": 0.8621,
+    "mrr10": 0.4329
+   },
+   "rerank_v2_multilingual": {
+    "n": 116,
+    "hit1": 0.6552,
+    "recall10": 0.9483,
+    "mrr10": 0.7535
+   },
+   "rerank_v3": {
+    "n": 116,
+    "hit1": 0.5862,
+    "recall10": 0.9569,
+    "mrr10": 0.7216
+   }
+  },
+  "de": {
+   "bm25": {
+    "n": 116,
+    "hit1": 0.0603,
+    "recall10": 0.1638,
+    "mrr10": 0.0902
+   },
+   "elser": {
+    "n": 116,
+    "hit1": 0.1034,
+    "recall10": 0.2845,
+    "mrr10": 0.1544
+   },
+   "jina": {
+    "n": 116,
+    "hit1": 0.5948,
+    "recall10": 0.9914,
+    "mrr10": 0.7095
+   },
+   "openai": {
+    "n": 116,
+    "hit1": 0.6724,
+    "recall10": 1.0,
+    "mrr10": 0.7893
+   },
+   "hybrid": {
+    "n": 116,
+    "hit1": 0.4914,
+    "recall10": 0.9741,
+    "mrr10": 0.6326
+   },
+   "rerank_v2_multilingual": {
+    "n": 116,
+    "hit1": 0.6552,
+    "recall10": 0.9914,
+    "mrr10": 0.7777
+   },
+   "rerank_v3": {
+    "n": 116,
+    "hit1": 0.6897,
+    "recall10": 1.0,
+    "mrr10": 0.7989
+   }
+  },
+  "ja": {
+   "bm25": {
+    "n": 116,
+    "hit1": 0.0,
+    "recall10": 0.0259,
+    "mrr10": 0.003
+   },
+   "elser": {
+    "n": 116,
+    "hit1": 0.0086,
+    "recall10": 0.0517,
+    "mrr10": 0.0196
+   },
+   "jina": {
+    "n": 116,
+    "hit1": 0.5431,
+    "recall10": 0.9828,
+    "mrr10": 0.695
+   },
+   "openai": {
+    "n": 116,
+    "hit1": 0.6724,
+    "recall10": 1.0,
+    "mrr10": 0.7949
+   },
+   "hybrid": {
+    "n": 116,
+    "hit1": 0.5,
+    "recall10": 0.9741,
+    "mrr10": 0.6627
+   },
+   "rerank_v2_multilingual": {
+    "n": 116,
+    "hit1": 0.6638,
+    "recall10": 0.9828,
+    "mrr10": 0.7808
+   },
+   "rerank_v3": {
+    "n": 116,
+    "hit1": 0.6466,
+    "recall10": 0.9828,
+    "mrr10": 0.766
+   }
+  }
+ },
+ "bm25_zero_hit_queries": {
+  "en": {
+   "zero": 0,
+   "of": 116
+  },
+  "es": {
+   "zero": 22,
+   "of": 116
+  },
+  "fr": {
+   "zero": 1,
+   "of": 116
+  },
+  "de": {
+   "zero": 66,
+   "of": 116
+  },
+  "ja": {
+   "zero": 104,
+   "of": 116
+  }
+ },
+ "multi": {
+  "en": {
+   "bm25_filtered": {
+    "n": 116,
+    "hit1": 0.75,
+    "recall10": 0.9483,
+    "mrr10": 0.8231,
+    "zero_hits": 0,
+    "same_language_share": 1.0,
+    "avg_distinct_products_top10": 10.0
+   },
+   "bm25_open": {
+    "n": 116,
+    "hit1": 0.75,
+    "recall10": 0.9483,
+    "mrr10": 0.8231,
+    "zero_hits": 0,
+    "same_language_share": 0.969,
+    "avg_distinct_products_top10": 9.77
+   },
+   "semantic_filtered": {
+    "n": 116,
+    "hit1": 0.9138,
+    "recall10": 1.0,
+    "mrr10": 0.9555,
+    "zero_hits": 0,
+    "same_language_share": 1.0,
+    "avg_distinct_products_top10": 10.0
+   },
+   "semantic_open": {
+    "n": 116,
+    "hit1": 0.9138,
+    "recall10": 1.0,
+    "mrr10": 0.94,
+    "zero_hits": 0,
+    "same_language_share": 0.2379,
+    "avg_distinct_products_top10": 2.95
+   },
+   "semantic_collapsed": {
+    "n": 116,
+    "hit1": 0.9138,
+    "recall10": 1.0,
+    "mrr10": 0.9555,
+    "zero_hits": 0,
+    "same_language_share": 0.3474,
+    "avg_distinct_products_top10": 10.0
+   },
+   "hybrid_filtered": {
+    "n": 116,
+    "hit1": 0.8793,
+    "recall10": 1.0,
+    "mrr10": 0.9235,
+    "zero_hits": 0,
+    "same_language_share": 1.0,
+    "avg_distinct_products_top10": 10.0
+   },
+   "hybrid_open": {
+    "n": 116,
+    "hit1": 0.9052,
+    "recall10": 0.9914,
+    "mrr10": 0.9418,
+    "zero_hits": 0,
+    "same_language_share": 0.5983,
+    "avg_distinct_products_top10": 6.09
+   }
+  },
+  "es": {
+   "bm25_filtered": {
+    "n": 116,
+    "hit1": 0.7241,
+    "recall10": 0.9138,
+    "mrr10": 0.796,
+    "zero_hits": 0,
+    "same_language_share": 1.0,
+    "avg_distinct_products_top10": 10.0
+   },
+   "bm25_open": {
+    "n": 116,
+    "hit1": 0.7241,
+    "recall10": 0.9138,
+    "mrr10": 0.796,
+    "zero_hits": 0,
+    "same_language_share": 0.994,
+    "avg_distinct_products_top10": 9.95
+   },
+   "semantic_filtered": {
+    "n": 116,
+    "hit1": 0.8621,
+    "recall10": 1.0,
+    "mrr10": 0.9296,
+    "zero_hits": 0,
+    "same_language_share": 1.0,
+    "avg_distinct_products_top10": 10.0
+   },
+   "semantic_open": {
+    "n": 116,
+    "hit1": 0.8621,
+    "recall10": 1.0,
+    "mrr10": 0.9132,
+    "zero_hits": 0,
+    "same_language_share": 0.256,
+    "avg_distinct_products_top10": 2.97
+   },
+   "semantic_collapsed": {
+    "n": 116,
+    "hit1": 0.8621,
+    "recall10": 1.0,
+    "mrr10": 0.9282,
+    "zero_hits": 0,
+    "same_language_share": 0.4922,
+    "avg_distinct_products_top10": 10.0
+   },
+   "hybrid_filtered": {
+    "n": 116,
+    "hit1": 0.7759,
+    "recall10": 1.0,
+    "mrr10": 0.8641,
+    "zero_hits": 0,
+    "same_language_share": 1.0,
+    "avg_distinct_products_top10": 10.0
+   },
+   "hybrid_open": {
+    "n": 116,
+    "hit1": 0.819,
+    "recall10": 1.0,
+    "mrr10": 0.9037,
+    "zero_hits": 0,
+    "same_language_share": 0.6267,
+    "avg_distinct_products_top10": 6.36
+   }
+  },
+  "fr": {
+   "bm25_filtered": {
+    "n": 116,
+    "hit1": 0.6983,
+    "recall10": 0.8793,
+    "mrr10": 0.758,
+    "zero_hits": 0,
+    "same_language_share": 1.0,
+    "avg_distinct_products_top10": 10.0
+   },
+   "bm25_open": {
+    "n": 116,
+    "hit1": 0.6983,
+    "recall10": 0.8879,
+    "mrr10": 0.7578,
+    "zero_hits": 0,
+    "same_language_share": 0.9922,
+    "avg_distinct_products_top10": 9.94
+   },
+   "semantic_filtered": {
+    "n": 116,
+    "hit1": 0.8793,
+    "recall10": 1.0,
+    "mrr10": 0.9368,
+    "zero_hits": 0,
+    "same_language_share": 1.0,
+    "avg_distinct_products_top10": 10.0
+   },
+   "semantic_open": {
+    "n": 116,
+    "hit1": 0.8879,
+    "recall10": 1.0,
+    "mrr10": 0.9323,
+    "zero_hits": 0,
+    "same_language_share": 0.2879,
+    "avg_distinct_products_top10": 3.27
+   },
+   "semantic_collapsed": {
+    "n": 116,
+    "hit1": 0.8879,
+    "recall10": 1.0,
+    "mrr10": 0.9425,
+    "zero_hits": 0,
+    "same_language_share": 0.6491,
+    "avg_distinct_products_top10": 10.0
+   },
+   "hybrid_filtered": {
+    "n": 116,
+    "hit1": 0.8103,
+    "recall10": 1.0,
+    "mrr10": 0.8711,
+    "zero_hits": 0,
+    "same_language_share": 1.0,
+    "avg_distinct_products_top10": 10.0
+   },
+   "hybrid_open": {
+    "n": 116,
+    "hit1": 0.8448,
+    "recall10": 1.0,
+    "mrr10": 0.9037,
+    "zero_hits": 0,
+    "same_language_share": 0.644,
+    "avg_distinct_products_top10": 6.46
+   }
+  },
+  "de": {
+   "bm25_filtered": {
+    "n": 116,
+    "hit1": 0.5172,
+    "recall10": 0.8017,
+    "mrr10": 0.6072,
+    "zero_hits": 0,
+    "same_language_share": 1.0,
+    "avg_distinct_products_top10": 10.0
+   },
+   "bm25_open": {
+    "n": 116,
+    "hit1": 0.5172,
+    "recall10": 0.8017,
+    "mrr10": 0.6072,
+    "zero_hits": 0,
+    "same_language_share": 0.9776,
+    "avg_distinct_products_top10": 9.83
+   },
+   "semantic_filtered": {
+    "n": 116,
+    "hit1": 0.931,
+    "recall10": 1.0,
+    "mrr10": 0.9626,
+    "zero_hits": 0,
+    "same_language_share": 1.0,
+    "avg_distinct_products_top10": 10.0
+   },
+   "semantic_open": {
+    "n": 116,
+    "hit1": 0.931,
+    "recall10": 1.0,
+    "mrr10": 0.9533,
+    "zero_hits": 0,
+    "same_language_share": 0.2172,
+    "avg_distinct_products_top10": 3.0
+   },
+   "semantic_collapsed": {
+    "n": 116,
+    "hit1": 0.931,
+    "recall10": 1.0,
+    "mrr10": 0.9626,
+    "zero_hits": 0,
+    "same_language_share": 0.3517,
+    "avg_distinct_products_top10": 10.0
+   },
+   "hybrid_filtered": {
+    "n": 116,
+    "hit1": 0.7414,
+    "recall10": 1.0,
+    "mrr10": 0.8084,
+    "zero_hits": 0,
+    "same_language_share": 1.0,
+    "avg_distinct_products_top10": 10.0
+   },
+   "hybrid_open": {
+    "n": 116,
+    "hit1": 0.7759,
+    "recall10": 1.0,
+    "mrr10": 0.8667,
+    "zero_hits": 0,
+    "same_language_share": 0.6069,
+    "avg_distinct_products_top10": 6.2
+   }
+  },
+  "ja": {
+   "bm25_filtered": {
+    "n": 116,
+    "hit1": 0.6552,
+    "recall10": 0.8707,
+    "mrr10": 0.7344,
+    "zero_hits": 0,
+    "same_language_share": 1.0,
+    "avg_distinct_products_top10": 10.0
+   },
+   "bm25_open": {
+    "n": 116,
+    "hit1": 0.6552,
+    "recall10": 0.8707,
+    "mrr10": 0.7344,
+    "zero_hits": 0,
+    "same_language_share": 1.0,
+    "avg_distinct_products_top10": 10.0
+   },
+   "semantic_filtered": {
+    "n": 116,
+    "hit1": 0.8966,
+    "recall10": 1.0,
+    "mrr10": 0.944,
+    "zero_hits": 0,
+    "same_language_share": 1.0,
+    "avg_distinct_products_top10": 10.0
+   },
+   "semantic_open": {
+    "n": 116,
+    "hit1": 0.8966,
+    "recall10": 1.0,
+    "mrr10": 0.9315,
+    "zero_hits": 0,
+    "same_language_share": 0.2595,
+    "avg_distinct_products_top10": 3.02
+   },
+   "semantic_collapsed": {
+    "n": 116,
+    "hit1": 0.8966,
+    "recall10": 1.0,
+    "mrr10": 0.9468,
+    "zero_hits": 0,
+    "same_language_share": 0.5026,
+    "avg_distinct_products_top10": 10.0
+   },
+   "hybrid_filtered": {
+    "n": 116,
+    "hit1": 0.7845,
+    "recall10": 1.0,
+    "mrr10": 0.8574,
+    "zero_hits": 0,
+    "same_language_share": 1.0,
+    "avg_distinct_products_top10": 10.0
+   },
+   "hybrid_open": {
+    "n": 116,
+    "hit1": 0.8276,
+    "recall10": 1.0,
+    "mrr10": 0.9033,
+    "zero_hits": 0,
+    "same_language_share": 0.6284,
+    "avg_distinct_products_top10": 6.34
+   }
+  }
+ },
+ "examples": [
+  {
+   "sku": "SKU-0677",
+   "english_name": "Monarch Studio",
+   "category": "audio & consumer electronics",
+   "langs": {
+    "en": {
+     "query": "closed-back headphones for accurate mixing and live instrument recording",
+     "target_name": "Monarch Studio",
+     "bm25": [
+      {
+       "sku": "SKU-0672",
+       "name": "Meridian Pro",
+       "language": null
+      },
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": null
+      },
+      {
+       "sku": "SKU-0313",
+       "name": "Compact 4.5-Quart Stand Mixer",
+       "language": null
+      }
+     ],
+     "elser": [
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": null
+      },
+      {
+       "sku": "SKU-0672",
+       "name": "Meridian Pro",
+       "language": null
+      },
+      {
+       "sku": "SKU-0673",
+       "name": "Saga Lite",
+       "language": null
+      }
+     ],
+     "jina": [
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": null
+      },
+      {
+       "sku": "SKU-0672",
+       "name": "Meridian Pro",
+       "language": null
+      },
+      {
+       "sku": "SKU-0685",
+       "name": "Verge Studio",
+       "language": null
+      }
+     ],
+     "openai": [
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": null
+      },
+      {
+       "sku": "SKU-0672",
+       "name": "Meridian Pro",
+       "language": null
+      },
+      {
+       "sku": "SKU-0402",
+       "name": "Vantage VH-240 Mono Boom Headset",
+       "language": null
+      }
+     ],
+     "multi_open": [
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": "de"
+      },
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": "en"
+      },
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": "fr"
+      }
+     ],
+     "multi_filtered": [
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": "en"
+      },
+      {
+       "sku": "SKU-0666",
+       "name": "Quillon Echo Cylinder C3",
+       "language": "en"
+      },
+      {
+       "sku": "SKU-0699",
+       "name": "Quillon Echo Bar Lite",
+       "language": "en"
+      }
+     ],
+     "multi_collapsed": [
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": "de"
+      },
+      {
+       "sku": "SKU-0666",
+       "name": "Quillon Echo Zylinder C3",
+       "language": "de"
+      },
+      {
+       "sku": "SKU-0699",
+       "name": "Quillon Echo Soundbar Lite",
+       "language": "de"
+      }
+     ]
+    },
+    "es": {
+     "query": "auriculares cerrados y precisos para mezclar y grabar instrumentos en vivo",
+     "target_name": "Monarch Estudio",
+     "bm25": [
+      {
+       "sku": "SKU-0993",
+       "name": "Lumenbox LX-3 Pro Microscope",
+       "language": null
+      },
+      {
+       "sku": "SKU-0197",
+       "name": "Iron Ridge Double Hammock",
+       "language": null
+      }
+     ],
+     "elser": [
+      {
+       "sku": "SKU-0698",
+       "name": "Lumen Soundbar",
+       "language": null
+      },
+      {
+       "sku": "SKU-1125",
+       "name": "Aurelune Silk Veil Primer SPF 35",
+       "language": null
+      },
+      {
+       "sku": "SKU-0989",
+       "name": "Ironwood Scholar Pro Rolling Hybrid",
+       "language": null
+      }
+     ],
+     "jina": [
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": null
+      },
+      {
+       "sku": "SKU-0685",
+       "name": "Verge Studio",
+       "language": null
+      },
+      {
+       "sku": "SKU-0670",
+       "name": "Aether X900",
+       "language": null
+      }
+     ],
+     "openai": [
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": null
+      },
+      {
+       "sku": "SKU-0672",
+       "name": "Meridian Pro",
+       "language": null
+      },
+      {
+       "sku": "SKU-0402",
+       "name": "Vantage VH-240 Mono Boom Headset",
+       "language": null
+      }
+     ],
+     "multi_open": [
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": "de"
+      },
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Estudio",
+       "language": "es"
+      },
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": "en"
+      }
+     ],
+     "multi_filtered": [
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Estudio",
+       "language": "es"
+      },
+      {
+       "sku": "SKU-0666",
+       "name": "Quillon Cilindro Echo C3",
+       "language": "es"
+      },
+      {
+       "sku": "SKU-0700",
+       "name": "Tocadiscos de transmisión por correa Drift HT-100",
+       "language": "es"
+      }
+     ],
+     "multi_collapsed": [
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": "de"
+      },
+      {
+       "sku": "SKU-0666",
+       "name": "Quillon Echo Cylinder C3",
+       "language": "en"
+      },
+      {
+       "sku": "SKU-0444",
+       "name": "Quillon デュアルアウトレット デスク用ケーブルグロメット",
+       "language": "ja"
+      }
+     ]
+    },
+    "fr": {
+     "query": "casque fermé fiable pour mixer et enregistrer des instruments en direct",
+     "target_name": "Monarch Studio",
+     "bm25": [
+      {
+       "sku": "SKU-0317",
+       "name": "Bloom 4-Quart Tilt-Head Mixer",
+       "language": null
+      },
+      {
+       "sku": "SKU-0313",
+       "name": "Compact 4.5-Quart Stand Mixer",
+       "language": null
+      },
+      {
+       "sku": "SKU-0163",
+       "name": "Marrowick Thermal Gooseneck Kettle GK-900",
+       "language": null
+      }
+     ],
+     "elser": [
+      {
+       "sku": "SKU-0312",
+       "name": "Titan 5.5QT Tilt-Head Stand Mixer",
+       "language": null
+      },
+      {
+       "sku": "SKU-0316",
+       "name": "Heritage 7-Quart Commercial-Style Mixer",
+       "language": null
+      },
+      {
+       "sku": "SKU-0317",
+       "name": "Bloom 4-Quart Tilt-Head Mixer",
+       "language": null
+      }
+     ],
+     "jina": [
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": null
+      },
+      {
+       "sku": "SKU-0409",
+       "name": "Ostrava Studio Office Pro 7",
+       "language": null
+      },
+      {
+       "sku": "SKU-0411",
+       "name": "Pelham & Rue Harmony Bone-Conduction",
+       "language": null
+      }
+     ],
+     "openai": [
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": null
+      },
+      {
+       "sku": "SKU-0402",
+       "name": "Vantage VH-240 Mono Boom Headset",
+       "language": null
+      },
+      {
+       "sku": "SKU-0409",
+       "name": "Ostrava Studio Office Pro 7",
+       "language": null
+      }
+     ],
+     "multi_open": [
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": "fr"
+      },
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": "de"
+      },
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": "en"
+      }
+     ],
+     "multi_filtered": [
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": "fr"
+      },
+      {
+       "sku": "SKU-0115",
+       "name": "Ostrava Casque d'escalade Summit Shell",
+       "language": "fr"
+      },
+      {
+       "sku": "SKU-0444",
+       "name": "Passe-câbles double pour bureau Quillon",
+       "language": "fr"
+      }
+     ],
+     "multi_collapsed": [
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": "fr"
+      },
+      {
+       "sku": "SKU-0316",
+       "name": "Solenne ヘリテージ 7クォート 業務用スタイル ミキサー",
+       "language": "ja"
+      },
+      {
+       "sku": "SKU-0115",
+       "name": "Ostrava Casque d'escalade Summit Shell",
+       "language": "fr"
+      }
+     ]
+    },
+    "de": {
+     "query": "geschlossener Studiokopfhörer für präzises Abmischen und Live-Aufnahmen",
+     "target_name": "Monarch Studio",
+     "bm25": [
+      {
+       "sku": "SKU-0477",
+       "name": "Hearthline Video Chime",
+       "language": null
+      },
+      {
+       "sku": "SKU-1209",
+       "name": "Tri-Port Flip Adapter",
+       "language": null
+      },
+      {
+       "sku": "SKU-1029",
+       "name": "Pathfinder 20 Folding Bike",
+       "language": null
+      }
+     ],
+     "elser": [
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": null
+      },
+      {
+       "sku": "SKU-0377",
+       "name": "Torvane Studio X2 Broadcast Cam",
+       "language": null
+      },
+      {
+       "sku": "SKU-0685",
+       "name": "Verge Studio",
+       "language": null
+      }
+     ],
+     "jina": [
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": null
+      },
+      {
+       "sku": "SKU-0685",
+       "name": "Verge Studio",
+       "language": null
+      },
+      {
+       "sku": "SKU-0409",
+       "name": "Ostrava Studio Office Pro 7",
+       "language": null
+      }
+     ],
+     "openai": [
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": null
+      },
+      {
+       "sku": "SKU-0409",
+       "name": "Ostrava Studio Office Pro 7",
+       "language": null
+      },
+      {
+       "sku": "SKU-0672",
+       "name": "Meridian Pro",
+       "language": null
+      }
+     ],
+     "multi_open": [
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": "de"
+      },
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": "en"
+      },
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Estudio",
+       "language": "es"
+      }
+     ],
+     "multi_filtered": [
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": "de"
+      },
+      {
+       "sku": "SKU-0666",
+       "name": "Quillon Echo Zylinder C3",
+       "language": "de"
+      },
+      {
+       "sku": "SKU-0699",
+       "name": "Quillon Echo Soundbar Lite",
+       "language": "de"
+      }
+     ],
+     "multi_collapsed": [
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": "de"
+      },
+      {
+       "sku": "SKU-0666",
+       "name": "Quillon Echo Zylinder C3",
+       "language": "de"
+      },
+      {
+       "sku": "SKU-0699",
+       "name": "Quillon Echo Soundbar Lite",
+       "language": "de"
+      }
+     ]
+    },
+    "ja": {
+     "query": "生楽器の録音とミックスに使える正確な密閉型ヘッドホン",
+     "target_name": "Monarch Studio",
+     "bm25": [],
+     "elser": [
+      {
+       "sku": "SKU-0221",
+       "name": "Ardent Chef 8-Inch Santoku Pro",
+       "language": null
+      },
+      {
+       "sku": "SKU-0783",
+       "name": "Dusk Harbor 18-Inch Ceramic Kamado Grill",
+       "language": null
+      },
+      {
+       "sku": "SKU-0227",
+       "name": "Obsidian Rill 210mm Damascus Gyuto",
+       "language": null
+      }
+     ],
+     "jina": [
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": null
+      },
+      {
+       "sku": "SKU-0411",
+       "name": "Pelham & Rue Harmony Bone-Conduction",
+       "language": null
+      },
+      {
+       "sku": "SKU-0409",
+       "name": "Ostrava Studio Office Pro 7",
+       "language": null
+      }
+     ],
+     "openai": [
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": null
+      },
+      {
+       "sku": "SKU-0409",
+       "name": "Ostrava Studio Office Pro 7",
+       "language": null
+      },
+      {
+       "sku": "SKU-0402",
+       "name": "Vantage VH-240 Mono Boom Headset",
+       "language": null
+      }
+     ],
+     "multi_open": [
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": "ja"
+      },
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": "de"
+      },
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": "en"
+      }
+     ],
+     "multi_filtered": [
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": "ja"
+      },
+      {
+       "sku": "SKU-0666",
+       "name": "Quillon Echo シリンダー C3",
+       "language": "ja"
+      },
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 ベルトドライブ・ターンテーブル",
+       "language": "ja"
+      }
+     ],
+     "multi_collapsed": [
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": "ja"
+      },
+      {
+       "sku": "SKU-0666",
+       "name": "Quillon Echo シリンダー C3",
+       "language": "ja"
+      },
+      {
+       "sku": "SKU-0700",
+       "name": "Tocadiscos de transmisión por correa Drift HT-100",
+       "language": "es"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "sku": "SKU-0775",
+   "english_name": "Canvas 8 Color",
+   "category": "audio & consumer electronics",
+   "langs": {
+    "en": {
+     "query": "e-reader for graphic novels and colorful picture books",
+     "target_name": "Canvas 8 Color",
+     "bm25": [
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Color",
+       "language": null
+      },
+      {
+       "sku": "SKU-0778",
+       "name": "Junior Explorer",
+       "language": null
+      },
+      {
+       "sku": "SKU-0770",
+       "name": "Inkwell 6",
+       "language": null
+      }
+     ],
+     "elser": [
+      {
+       "sku": "SKU-0770",
+       "name": "Inkwell 6",
+       "language": null
+      },
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Color",
+       "language": null
+      },
+      {
+       "sku": "SKU-0778",
+       "name": "Junior Explorer",
+       "language": null
+      }
+     ],
+     "jina": [
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Color",
+       "language": null
+      },
+      {
+       "sku": "SKU-0770",
+       "name": "Inkwell 6",
+       "language": null
+      },
+      {
+       "sku": "SKU-0774",
+       "name": "Mini 5",
+       "language": null
+      }
+     ],
+     "openai": [
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Color",
+       "language": null
+      },
+      {
+       "sku": "SKU-0778",
+       "name": "Junior Explorer",
+       "language": null
+      },
+      {
+       "sku": "SKU-0774",
+       "name": "Mini 5",
+       "language": null
+      }
+     ],
+     "multi_open": [
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Color",
+       "language": "en"
+      },
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Farbe",
+       "language": "de"
+      },
+      {
+       "sku": "SKU-0770",
+       "name": "Inkwell 6",
+       "language": "es"
+      }
+     ],
+     "multi_filtered": [
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Color",
+       "language": "en"
+      },
+      {
+       "sku": "SKU-0770",
+       "name": "Inkwell 6",
+       "language": "en"
+      },
+      {
+       "sku": "SKU-0771",
+       "name": "Vista 7 Plus",
+       "language": "en"
+      }
+     ],
+     "multi_collapsed": [
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Color",
+       "language": "en"
+      },
+      {
+       "sku": "SKU-0770",
+       "name": "Inkwell 6",
+       "language": "es"
+      },
+      {
+       "sku": "SKU-0771",
+       "name": "Vista 7 Plus",
+       "language": "en"
+      }
+     ]
+    },
+    "es": {
+     "query": "lector electrónico a color para novelas gráficas y libros ilustrados",
+     "target_name": "Canvas 8 Color",
+     "bm25": [
+      {
+       "sku": "SKU-0993",
+       "name": "Lumenbox LX-3 Pro Microscope",
+       "language": null
+      },
+      {
+       "sku": "SKU-0197",
+       "name": "Iron Ridge Double Hammock",
+       "language": null
+      },
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Color",
+       "language": null
+      }
+     ],
+     "elser": [
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Color",
+       "language": null
+      },
+      {
+       "sku": "SKU-0770",
+       "name": "Inkwell 6",
+       "language": null
+      },
+      {
+       "sku": "SKU-0772",
+       "name": "Nomad Slim",
+       "language": null
+      }
+     ],
+     "jina": [
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Color",
+       "language": null
+      },
+      {
+       "sku": "SKU-0770",
+       "name": "Inkwell 6",
+       "language": null
+      },
+      {
+       "sku": "SKU-0774",
+       "name": "Mini 5",
+       "language": null
+      }
+     ],
+     "openai": [
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Color",
+       "language": null
+      },
+      {
+       "sku": "SKU-0779",
+       "name": "Ledger 7 Writer",
+       "language": null
+      },
+      {
+       "sku": "SKU-0770",
+       "name": "Inkwell 6",
+       "language": null
+      }
+     ],
+     "multi_open": [
+      {
+       "sku": "SKU-0770",
+       "name": "Inkwell 6",
+       "language": "es"
+      },
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Color",
+       "language": "en"
+      },
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Color",
+       "language": "es"
+      }
+     ],
+     "multi_filtered": [
+      {
+       "sku": "SKU-0770",
+       "name": "Inkwell 6",
+       "language": "es"
+      },
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Color",
+       "language": "es"
+      },
+      {
+       "sku": "SKU-0772",
+       "name": "Quillmark Nomad Delgado",
+       "language": "es"
+      }
+     ],
+     "multi_collapsed": [
+      {
+       "sku": "SKU-0770",
+       "name": "Inkwell 6",
+       "language": "es"
+      },
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Color",
+       "language": "en"
+      },
+      {
+       "sku": "SKU-0772",
+       "name": "Quillmark Nomad Schlank",
+       "language": "de"
+      }
+     ]
+    },
+    "fr": {
+     "query": "liseuse couleur pour romans graphiques et livres illustrés",
+     "target_name": "Canvas 8 Couleur",
+     "bm25": [
+      {
+       "sku": "SKU-0163",
+       "name": "Marrowick Thermal Gooseneck Kettle GK-900",
+       "language": null
+      },
+      {
+       "sku": "SKU-0167",
+       "name": "Vosk VS-2 Pour-Over Scale with Timer",
+       "language": null
+      },
+      {
+       "sku": "SKU-0169",
+       "name": "Aurelle Double-Wall Pour-Over Server",
+       "language": null
+      }
+     ],
+     "elser": [
+      {
+       "sku": "SKU-0981",
+       "name": "Quillfeather Trailblazer 18L",
+       "language": null
+      },
+      {
+       "sku": "SKU-0451",
+       "name": "ArcLine 500 Articulating Task Lamp",
+       "language": null
+      },
+      {
+       "sku": "SKU-0105",
+       "name": "CV-Mill 250",
+       "language": null
+      }
+     ],
+     "jina": [
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Color",
+       "language": null
+      },
+      {
+       "sku": "SKU-0776",
+       "name": "Verso 6 Lite",
+       "language": null
+      },
+      {
+       "sku": "SKU-0770",
+       "name": "Inkwell 6",
+       "language": null
+      }
+     ],
+     "openai": [
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Color",
+       "language": null
+      },
+      {
+       "sku": "SKU-0776",
+       "name": "Verso 6 Lite",
+       "language": null
+      },
+      {
+       "sku": "SKU-0770",
+       "name": "Inkwell 6",
+       "language": null
+      }
+     ],
+     "multi_open": [
+      {
+       "sku": "SKU-0770",
+       "name": "Inkwell 6",
+       "language": "fr"
+      },
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Couleur",
+       "language": "fr"
+      },
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Color",
+       "language": "en"
+      }
+     ],
+     "multi_filtered": [
+      {
+       "sku": "SKU-0770",
+       "name": "Inkwell 6",
+       "language": "fr"
+      },
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Couleur",
+       "language": "fr"
+      },
+      {
+       "sku": "SKU-0772",
+       "name": "Quillmark Nomad Fin",
+       "language": "fr"
+      }
+     ],
+     "multi_collapsed": [
+      {
+       "sku": "SKU-0770",
+       "name": "Inkwell 6",
+       "language": "fr"
+      },
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Couleur",
+       "language": "fr"
+      },
+      {
+       "sku": "SKU-0772",
+       "name": "Quillmark Nomad Fin",
+       "language": "fr"
+      }
+     ]
+    },
+    "de": {
+     "query": "E-Reader mit Farbdisplay für Comics und Bilderbücher",
+     "target_name": "Canvas 8 Farbe",
+     "bm25": [
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Color",
+       "language": null
+      },
+      {
+       "sku": "SKU-0778",
+       "name": "Junior Explorer",
+       "language": null
+      },
+      {
+       "sku": "SKU-0770",
+       "name": "Inkwell 6",
+       "language": null
+      }
+     ],
+     "elser": [
+      {
+       "sku": "SKU-0770",
+       "name": "Inkwell 6",
+       "language": null
+      },
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Color",
+       "language": null
+      },
+      {
+       "sku": "SKU-0778",
+       "name": "Junior Explorer",
+       "language": null
+      }
+     ],
+     "jina": [
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Color",
+       "language": null
+      },
+      {
+       "sku": "SKU-0770",
+       "name": "Inkwell 6",
+       "language": null
+      },
+      {
+       "sku": "SKU-0774",
+       "name": "Mini 5",
+       "language": null
+      }
+     ],
+     "openai": [
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Color",
+       "language": null
+      },
+      {
+       "sku": "SKU-0778",
+       "name": "Junior Explorer",
+       "language": null
+      },
+      {
+       "sku": "SKU-0771",
+       "name": "Vista 7 Plus",
+       "language": null
+      }
+     ],
+     "multi_open": [
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Color",
+       "language": "en"
+      },
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Farbe",
+       "language": "de"
+      },
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 カラー",
+       "language": "ja"
+      }
+     ],
+     "multi_filtered": [
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Farbe",
+       "language": "de"
+      },
+      {
+       "sku": "SKU-0770",
+       "name": "Inkwell 6",
+       "language": "de"
+      },
+      {
+       "sku": "SKU-0772",
+       "name": "Quillmark Nomad Schlank",
+       "language": "de"
+      }
+     ],
+     "multi_collapsed": [
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Color",
+       "language": "en"
+      },
+      {
+       "sku": "SKU-0770",
+       "name": "Inkwell 6",
+       "language": "es"
+      },
+      {
+       "sku": "SKU-0772",
+       "name": "Quillmark Nomad Schlank",
+       "language": "de"
+      }
+     ]
+    },
+    "ja": {
+     "query": "Comicや絵本を楽しめるカラー電子書籍リーダー",
+     "target_name": "Canvas 8 カラー",
+     "bm25": [
+      {
+       "sku": "SKU-0771",
+       "name": "Vista 7 Plus",
+       "language": null
+      }
+     ],
+     "elser": [
+      {
+       "sku": "SKU-0771",
+       "name": "Vista 7 Plus",
+       "language": null
+      },
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Color",
+       "language": null
+      },
+      {
+       "sku": "SKU-0235",
+       "name": "Lumen Hearth Cast Iron Tetsubin Kettle",
+       "language": null
+      }
+     ],
+     "jina": [
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Color",
+       "language": null
+      },
+      {
+       "sku": "SKU-0770",
+       "name": "Inkwell 6",
+       "language": null
+      },
+      {
+       "sku": "SKU-0774",
+       "name": "Mini 5",
+       "language": null
+      }
+     ],
+     "openai": [
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Color",
+       "language": null
+      },
+      {
+       "sku": "SKU-0774",
+       "name": "Mini 5",
+       "language": null
+      },
+      {
+       "sku": "SKU-0770",
+       "name": "Inkwell 6",
+       "language": null
+      }
+     ],
+     "multi_open": [
+      {
+       "sku": "SKU-0770",
+       "name": "Inkwell 6",
+       "language": "es"
+      },
+      {
+       "sku": "SKU-0770",
+       "name": "Inkwell 6",
+       "language": "ja"
+      },
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Color",
+       "language": "en"
+      }
+     ],
+     "multi_filtered": [
+      {
+       "sku": "SKU-0770",
+       "name": "Inkwell 6",
+       "language": "ja"
+      },
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 カラー",
+       "language": "ja"
+      },
+      {
+       "sku": "SKU-0771",
+       "name": "Vista 7 Plus",
+       "language": "ja"
+      }
+     ],
+     "multi_collapsed": [
+      {
+       "sku": "SKU-0770",
+       "name": "Inkwell 6",
+       "language": "es"
+      },
+      {
+       "sku": "SKU-0775",
+       "name": "Canvas 8 Color",
+       "language": "en"
+      },
+      {
+       "sku": "SKU-0771",
+       "name": "Vista 7 Plus",
+       "language": "ja"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "sku": "SKU-0700",
+   "english_name": "Drift HT-100 Belt-Drive Turntable",
+   "category": "audio & consumer electronics",
+   "langs": {
+    "en": {
+     "query": "beginner turntable that sounds good out of the box",
+     "target_name": "Drift HT-100 Belt-Drive Turntable",
+     "bm25": [
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 Belt-Drive Turntable",
+       "language": null
+      },
+      {
+       "sku": "SKU-0168",
+       "name": "Linden Hollow No. 4 Cone Paper Filters",
+       "language": null
+      },
+      {
+       "sku": "SKU-0578",
+       "name": "Summit Half-Shell",
+       "language": null
+      }
+     ],
+     "elser": [
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 Belt-Drive Turntable",
+       "language": null
+      },
+      {
+       "sku": "SKU-0708",
+       "name": "Parlor 1 Manual Turntable",
+       "language": null
+      },
+      {
+       "sku": "SKU-0706",
+       "name": "Retro Suitcase RX-45 Turntable",
+       "language": null
+      }
+     ],
+     "jina": [
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 Belt-Drive Turntable",
+       "language": null
+      },
+      {
+       "sku": "SKU-0708",
+       "name": "Parlor 1 Manual Turntable",
+       "language": null
+      },
+      {
+       "sku": "SKU-0706",
+       "name": "Retro Suitcase RX-45 Turntable",
+       "language": null
+      }
+     ],
+     "openai": [
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 Belt-Drive Turntable",
+       "language": null
+      },
+      {
+       "sku": "SKU-0708",
+       "name": "Parlor 1 Manual Turntable",
+       "language": null
+      },
+      {
+       "sku": "SKU-0706",
+       "name": "Retro Suitcase RX-45 Turntable",
+       "language": null
+      }
+     ],
+     "multi_open": [
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 Belt-Drive Turntable",
+       "language": "en"
+      },
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 ベルトドライブ・ターンテーブル",
+       "language": "ja"
+      },
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 Plattenspieler mit Riemenantrieb",
+       "language": "de"
+      }
+     ],
+     "multi_filtered": [
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 Belt-Drive Turntable",
+       "language": "en"
+      },
+      {
+       "sku": "SKU-0704",
+       "name": "Ember Auto-Return Turntable",
+       "language": "en"
+      },
+      {
+       "sku": "SKU-0666",
+       "name": "Quillon Echo Cylinder C3",
+       "language": "en"
+      }
+     ],
+     "multi_collapsed": [
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 Belt-Drive Turntable",
+       "language": "en"
+      },
+      {
+       "sku": "SKU-0704",
+       "name": "Ember Auto-Return Turntable",
+       "language": "en"
+      },
+      {
+       "sku": "SKU-0666",
+       "name": "Quillon Echo Cylinder C3",
+       "language": "en"
+      }
+     ]
+    },
+    "es": {
+     "query": "tocadiscos fácil de usar para principiantes con buen sonido",
+     "target_name": "Tocadiscos de transmisión por correa Drift HT-100",
+     "bm25": [
+      {
+       "sku": "SKU-1080",
+       "name": "Ember & Cedar Eau de Parfum No. 4",
+       "language": null
+      },
+      {
+       "sku": "SKU-1086",
+       "name": "Noctis Leather No. 9",
+       "language": null
+      },
+      {
+       "sku": "SKU-1022",
+       "name": "Glide 14 Coaster Bike",
+       "language": null
+      }
+     ],
+     "elser": [
+      {
+       "sku": "SKU-0987",
+       "name": "Cascadia Junior Hiker 16L",
+       "language": null
+      },
+      {
+       "sku": "SKU-0561",
+       "name": "Bulwark Pro U-Lock 16mm",
+       "language": null
+      },
+      {
+       "sku": "SKU-1123",
+       "name": "Oriel Botanics Aloe Cooling Gel SPF 25",
+       "language": null
+      }
+     ],
+     "jina": [
+      {
+       "sku": "SKU-0705",
+       "name": "Cadence Pro Idler-Wheel Turntable",
+       "language": null
+      },
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 Belt-Drive Turntable",
+       "language": null
+      },
+      {
+       "sku": "SKU-0704",
+       "name": "Ember Auto-Return Turntable",
+       "language": null
+      }
+     ],
+     "openai": [
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 Belt-Drive Turntable",
+       "language": null
+      },
+      {
+       "sku": "SKU-0706",
+       "name": "Retro Suitcase RX-45 Turntable",
+       "language": null
+      },
+      {
+       "sku": "SKU-0708",
+       "name": "Parlor 1 Manual Turntable",
+       "language": null
+      }
+     ],
+     "multi_open": [
+      {
+       "sku": "SKU-0700",
+       "name": "Tocadiscos de transmisión por correa Drift HT-100",
+       "language": "es"
+      },
+      {
+       "sku": "SKU-0704",
+       "name": "Tocadiscos Ember de Retorno Automático",
+       "language": "es"
+      },
+      {
+       "sku": "SKU-0704",
+       "name": "Ember Plattenspieler mit automatischer Rückführung",
+       "language": "de"
+      }
+     ],
+     "multi_filtered": [
+      {
+       "sku": "SKU-0700",
+       "name": "Tocadiscos de transmisión por correa Drift HT-100",
+       "language": "es"
+      },
+      {
+       "sku": "SKU-0704",
+       "name": "Tocadiscos Ember de Retorno Automático",
+       "language": "es"
+      },
+      {
+       "sku": "SKU-0699",
+       "name": "Quillon Echo Barra Lite",
+       "language": "es"
+      }
+     ],
+     "multi_collapsed": [
+      {
+       "sku": "SKU-0700",
+       "name": "Tocadiscos de transmisión por correa Drift HT-100",
+       "language": "es"
+      },
+      {
+       "sku": "SKU-0704",
+       "name": "Tocadiscos Ember de Retorno Automático",
+       "language": "es"
+      },
+      {
+       "sku": "SKU-0666",
+       "name": "Quillon Echo Cylinder C3",
+       "language": "en"
+      }
+     ]
+    },
+    "fr": {
+     "query": "platine vinyle facile pour débutant au son soigné",
+     "target_name": "Platine vinyle à entraînement par courroie Drift HT-100",
+     "bm25": [
+      {
+       "sku": "SKU-0163",
+       "name": "Marrowick Thermal Gooseneck Kettle GK-900",
+       "language": null
+      },
+      {
+       "sku": "SKU-0167",
+       "name": "Vosk VS-2 Pour-Over Scale with Timer",
+       "language": null
+      },
+      {
+       "sku": "SKU-0169",
+       "name": "Aurelle Double-Wall Pour-Over Server",
+       "language": null
+      }
+     ],
+     "elser": [
+      {
+       "sku": "SKU-0702",
+       "name": "Pocket P1 Portable Turntable",
+       "language": null
+      },
+      {
+       "sku": "SKU-1252",
+       "name": "Mirage Calfskin Passport Case",
+       "language": null
+      },
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 Belt-Drive Turntable",
+       "language": null
+      }
+     ],
+     "jina": [
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 Belt-Drive Turntable",
+       "language": null
+      },
+      {
+       "sku": "SKU-0708",
+       "name": "Parlor 1 Manual Turntable",
+       "language": null
+      },
+      {
+       "sku": "SKU-0702",
+       "name": "Pocket P1 Portable Turntable",
+       "language": null
+      }
+     ],
+     "openai": [
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 Belt-Drive Turntable",
+       "language": null
+      },
+      {
+       "sku": "SKU-0708",
+       "name": "Parlor 1 Manual Turntable",
+       "language": null
+      },
+      {
+       "sku": "SKU-0702",
+       "name": "Pocket P1 Portable Turntable",
+       "language": null
+      }
+     ],
+     "multi_open": [
+      {
+       "sku": "SKU-0700",
+       "name": "Platine vinyle à entraînement par courroie Drift HT-100",
+       "language": "fr"
+      },
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 Plattenspieler mit Riemenantrieb",
+       "language": "de"
+      },
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 Belt-Drive Turntable",
+       "language": "en"
+      }
+     ],
+     "multi_filtered": [
+      {
+       "sku": "SKU-0700",
+       "name": "Platine vinyle à entraînement par courroie Drift HT-100",
+       "language": "fr"
+      },
+      {
+       "sku": "SKU-0704",
+       "name": "Platine Ember à Retour Automatique",
+       "language": "fr"
+      },
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": "fr"
+      }
+     ],
+     "multi_collapsed": [
+      {
+       "sku": "SKU-0700",
+       "name": "Platine vinyle à entraînement par courroie Drift HT-100",
+       "language": "fr"
+      },
+      {
+       "sku": "SKU-0704",
+       "name": "Ember Plattenspieler mit automatischer Rückführung",
+       "language": "de"
+      },
+      {
+       "sku": "SKU-0677",
+       "name": "Monarch Studio",
+       "language": "fr"
+      }
+     ]
+    },
+    "de": {
+     "query": "einfacher Plattenspieler für Einsteiger mit gutem Klang",
+     "target_name": "Drift HT-100 Plattenspieler mit Riemenantrieb",
+     "bm25": [],
+     "elser": [
+      {
+       "sku": "SKU-0703",
+       "name": "Lumen Suspended Turntable",
+       "language": null
+      },
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 Belt-Drive Turntable",
+       "language": null
+      },
+      {
+       "sku": "SKU-0702",
+       "name": "Pocket P1 Portable Turntable",
+       "language": null
+      }
+     ],
+     "jina": [
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 Belt-Drive Turntable",
+       "language": null
+      },
+      {
+       "sku": "SKU-0708",
+       "name": "Parlor 1 Manual Turntable",
+       "language": null
+      },
+      {
+       "sku": "SKU-0704",
+       "name": "Ember Auto-Return Turntable",
+       "language": null
+      }
+     ],
+     "openai": [
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 Belt-Drive Turntable",
+       "language": null
+      },
+      {
+       "sku": "SKU-0708",
+       "name": "Parlor 1 Manual Turntable",
+       "language": null
+      },
+      {
+       "sku": "SKU-0706",
+       "name": "Retro Suitcase RX-45 Turntable",
+       "language": null
+      }
+     ],
+     "multi_open": [
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 Plattenspieler mit Riemenantrieb",
+       "language": "de"
+      },
+      {
+       "sku": "SKU-0704",
+       "name": "Ember Plattenspieler mit automatischer Rückführung",
+       "language": "de"
+      },
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 Belt-Drive Turntable",
+       "language": "en"
+      }
+     ],
+     "multi_filtered": [
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 Plattenspieler mit Riemenantrieb",
+       "language": "de"
+      },
+      {
+       "sku": "SKU-0704",
+       "name": "Ember Plattenspieler mit automatischer Rückführung",
+       "language": "de"
+      },
+      {
+       "sku": "SKU-0699",
+       "name": "Quillon Echo Soundbar Lite",
+       "language": "de"
+      }
+     ],
+     "multi_collapsed": [
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 Plattenspieler mit Riemenantrieb",
+       "language": "de"
+      },
+      {
+       "sku": "SKU-0704",
+       "name": "Ember Plattenspieler mit automatischer Rückführung",
+       "language": "de"
+      },
+      {
+       "sku": "SKU-0699",
+       "name": "Quillon Echo Soundbar Lite",
+       "language": "de"
+      }
+     ]
+    },
+    "ja": {
+     "query": "初めてでも簡単に使えるレコードプレーヤー おすすめ",
+     "target_name": "Drift HT-100 ベルトドライブ・ターンテーブル",
+     "bm25": [],
+     "elser": [
+      {
+       "sku": "SKU-0751",
+       "name": "VH-9 Hori-Hori Weeding Knife",
+       "language": null
+      },
+      {
+       "sku": "SKU-0783",
+       "name": "Dusk Harbor 18-Inch Ceramic Kamado Grill",
+       "language": null
+      },
+      {
+       "sku": "SKU-0235",
+       "name": "Lumen Hearth Cast Iron Tetsubin Kettle",
+       "language": null
+      }
+     ],
+     "jina": [
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 Belt-Drive Turntable",
+       "language": null
+      },
+      {
+       "sku": "SKU-0708",
+       "name": "Parlor 1 Manual Turntable",
+       "language": null
+      },
+      {
+       "sku": "SKU-0704",
+       "name": "Ember Auto-Return Turntable",
+       "language": null
+      }
+     ],
+     "openai": [
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 Belt-Drive Turntable",
+       "language": null
+      },
+      {
+       "sku": "SKU-0706",
+       "name": "Retro Suitcase RX-45 Turntable",
+       "language": null
+      },
+      {
+       "sku": "SKU-0708",
+       "name": "Parlor 1 Manual Turntable",
+       "language": null
+      }
+     ],
+     "multi_open": [
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 Belt-Drive Turntable",
+       "language": "en"
+      },
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 Plattenspieler mit Riemenantrieb",
+       "language": "de"
+      },
+      {
+       "sku": "SKU-0704",
+       "name": "Ember Plattenspieler mit automatischer Rückführung",
+       "language": "de"
+      }
+     ],
+     "multi_filtered": [
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 ベルトドライブ・ターンテーブル",
+       "language": "ja"
+      },
+      {
+       "sku": "SKU-0704",
+       "name": "Ember オートリターン ターンテーブル",
+       "language": "ja"
+      },
+      {
+       "sku": "SKU-0666",
+       "name": "Quillon Echo シリンダー C3",
+       "language": "ja"
+      }
+     ],
+     "multi_collapsed": [
+      {
+       "sku": "SKU-0700",
+       "name": "Drift HT-100 Belt-Drive Turntable",
+       "language": "en"
+      },
+      {
+       "sku": "SKU-0704",
+       "name": "Ember Plattenspieler mit automatischer Rückführung",
+       "language": "de"
+      },
+      {
+       "sku": "SKU-0666",
+       "name": "Quillon Echo シリンダー C3",
+       "language": "ja"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "models": {
+  ".elser-2-elastic": {
+   "task_type": "sparse_embedding",
+   "service": "elastic",
+   "model_id": "elser_model_2",
+   "dimensions": null
+  },
+  ".jina-embeddings-v5-text-small": {
+   "task_type": "text_embedding",
+   "service": "elastic",
+   "model_id": "jina-embeddings-v5-text-small",
+   "dimensions": 1024
+  },
+  ".openai-text-embedding-3-large": {
+   "task_type": "text_embedding",
+   "service": "elastic",
+   "model_id": "openai-text-embedding-3-large",
+   "dimensions": 3072
+  },
+  ".jina-reranker-v2-base-multilingual": {
+   "task_type": "rerank",
+   "service": "elastic",
+   "model_id": "jina-reranker-v2-base-multilingual",
+   "dimensions": null
+  },
+  ".jina-reranker-v3": {
+   "task_type": "rerank",
+   "service": "elastic",
+   "model_id": "jina-reranker-v3",
+   "dimensions": null
+  }
+ },
+ "rerankers": {
+  "rerank_v2_multilingual": ".jina-reranker-v2-base-multilingual",
+  "rerank_v3": ".jina-reranker-v3"
+ }
+}

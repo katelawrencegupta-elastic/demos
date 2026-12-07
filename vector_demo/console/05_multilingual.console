@@ -1,0 +1,48 @@
+# ===== MULTILINGUAL SEARCH =====
+# Prerequisites once: 22_multilingual_generate.py, 23_multilingual_index.py (creates products-multilingual: one doc per product per language)
+# Same shopper intent, written in Spanish. The catalog descriptions are English.
+
+# 5a. BM25 on an English catalog: almost no term overlap with a Spanish query
+GET products-jina/_search
+{ "size": 3, "_source": ["name","category"],
+  "query": { "match": { "description": "auriculares cerrados y precisos para mezclar y grabar instrumentos en vivo" } } }
+
+# 5b. ELSER (an English-language model) over the same catalog
+GET products-elser/_search
+{ "size": 3, "_source": ["name","category"],
+  "query": { "semantic": { "field": "description_semantic", "query": "auriculares cerrados y precisos para mezclar y grabar instrumentos en vivo" } } }
+
+# 5c. A multilingual embedding model (Jina v5 small) over the same English catalog: query language and document language differ
+GET products-jina/_search
+{ "size": 3, "_source": ["name","category"],
+  "query": { "semantic": { "field": "description_semantic", "query": "auriculares cerrados y precisos para mezclar y grabar instrumentos en vivo" } } }
+
+# 5d. Hybrid (BM25 + semantic, RRF), then a multilingual reranker. Swap the inference_id for .jina-reranker-v3 to compare.
+GET products-jina/_search
+{ "size": 3, "_source": ["name","category"],
+  "retriever": { "text_similarity_reranker": {
+    "retriever": { "rrf": { "rank_window_size": 20, "retrievers": [
+      { "standard": { "query": { "match": { "description": "auriculares cerrados y precisos para mezclar y grabar instrumentos en vivo" } } } },
+      { "standard": { "query": { "semantic": { "field": "description_semantic", "query": "auriculares cerrados y precisos para mezclar y grabar instrumentos en vivo" } } } } ] } },
+    "field": "description", "inference_id": ".jina-reranker-v2-base-multilingual",
+    "inference_text": "auriculares cerrados y precisos para mezclar y grabar instrumentos en vivo", "rank_window_size": 20 } } }
+
+# ---------- One index, one document per product per language (products-multilingual) ----------
+# 5e. Mapping used by 23_multilingual_index.py (shown for reading)
+# PUT products-multilingual
+# { "mappings": { "properties": {
+#     "sku": { "type": "keyword" }, "language": { "type": "keyword" }, "name": { "type": "text" },
+#     "summary": { "type": "text", "copy_to": "summary_semantic" },
+#     "summary_semantic": { "type": "semantic_text", "inference_id": ".jina-embeddings-v5-text-small" } } } }
+
+# 5f. Filter to the shopper's language (you know it from their locale or a detector)
+GET products-multilingual/_search
+{ "size": 3, "_source": ["sku","language","name"],
+  "query": { "bool": { "filter": [ { "term": { "language": "es" } } ],
+    "must": [ { "semantic": { "field": "summary_semantic", "query": "auriculares cerrados y precisos para mezclar y grabar instrumentos en vivo" } } ] } } }
+
+# 5g. No filter: the same product comes back once per language. Collapse on sku to get distinct products.
+#     collapse works on the candidates of this request, so ask for more than you show (here 50) and take the first page.
+GET products-multilingual/_search
+{ "size": 50, "_source": ["sku","language","name"], "collapse": { "field": "sku" },
+  "query": { "semantic": { "field": "summary_semantic", "query": "auriculares cerrados y precisos para mezclar y grabar instrumentos en vivo" } } }
