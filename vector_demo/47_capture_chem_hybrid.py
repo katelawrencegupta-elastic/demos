@@ -1,6 +1,6 @@
 """Chemistry hybrid walkthrough: capture live outcomes into data/chem_hybrid_results.json (read by build_chem_hybrid_walkthrough.py).
 
-Run order: 43_chem_multi_prepare.py, 44_chem_multi_index.py, 45_chem_multi_eval.py, 46_chem_hybrid_flow.py, (optional) 48_chem_weight_eval.py, 49_chem_holdout_prepare.py + 50_chem_holdout_eval.py, then (optional) 51_chem_fullcorpus_eval.py, then this.
+Run order: 43_chem_multi_prepare.py, 44_chem_multi_index.py, 45_chem_multi_eval.py, 46_chem_hybrid_flow.py, (optional) 48_chem_weight_eval.py, 49_chem_holdout_prepare.py + 50_chem_holdout_eval.py, then (optional) 51_chem_fullcorpus_eval.py, 52_chem_formula_rescore.py, 53_chem_formula_routing.py, then this.
 It stores (a) the metric ladder and the BM25 effect/dial analysis from steps 35-36, (b) live top-hit lists for
 example queries at every rung of the ladder, (c) index and endpoint facts. Endpoint URLs and API keys are NOT stored.
 Needs ES_URL / ELASTIC_API_KEY. Stdlib + the same helpers as the rest of the demo.
@@ -86,8 +86,10 @@ holdout = json.loads(hf.read_text()) if hf.exists() else None
 if holdout: holdout.pop("per_query", None)
 ff = DATA / "fullcorpus_results.json"   # optional: from 51_chem_fullcorpus_eval.py (all 127k docs, exact search)
 fullcorpus = json.loads(ff.read_text()) if ff.exists() else None
+f52, f53 = DATA / "formula_rescore_results.json", DATA / "formula_routing_results.json"   # optional: formula->SMILES exact leg + routing
+formula = {"rescore": json.loads(f52.read_text()), "routing": json.loads(f53.read_text())} if f52.exists() and f53.exists() else None
 out = {"captured": datetime.date.today().isoformat(), "reranker": RERANKER,
-       "weights": json.loads(wf.read_text()) if wf.exists() else None, "holdout": holdout, "fullcorpus": fullcorpus,
+       "weights": json.loads(wf.read_text()) if wf.exists() else None, "holdout": holdout, "fullcorpus": fullcorpus, "formula": formula,
        "corpus": {"docs": call("GET", f"/{IX}/_count")["count"], "by_source": by_source},
        "n_queries": {k: v["n"] for k, v in metrics.items() if k != "all"},
        "sample_queries": sample, "models": models, "metrics": metrics, "analysis": analysis, "examples": examples,
