@@ -1,0 +1,106 @@
+# ===== BRING YOUR OWN MODEL: SciBERT on a GCP VM, attached to Serverless =====
+# Prerequisites: ./25_deploy_scibert_vm.sh, 26_register_scibert_endpoint.py, 27/28 for the corpus.
+# The point of this segment: Serverless has no ML nodes, but it can still call YOUR model.
+
+# 6a. Prove it: this project cannot host a trained model at all.
+GET _ml/info
+# -> "... not available when running in serverless mode"
+
+# 6b. Which inference services this project will accept. Note there is no `custom` service here;
+#     `hugging_face` is the one that takes an arbitrary `url`.
+GET _inference/_services
+
+# 6c. The endpoint 26_register_scibert_endpoint.py created. `url` is the GCP VM, over HTTPS.
+GET _inference/text_embedding/scibert-gcp
+
+# 6d. Call the model directly through Elasticsearch. The request leaves the Serverless project,
+#     hits Caddy on the VM, and is answered by uvicorn + PyTorch. 768 dims, mean-pooled, L2-normalised.
+POST _inference/text_embedding/scibert-gcp
+{ "input": "Graphene oxide membranes show selective ion transport under applied bias." }
+
+# 6e. Same API, different model: nothing about the call changes except the inference_id.
+POST _inference/text_embedding/.jina-embeddings-v5-text-small
+{ "input": "Graphene oxide membranes show selective ion transport under applied bias." }
+
+# ---------- The same abstracts, embedded three ways (papers-scibert) ----------
+# 6f. Mapping used by 28_scibert_index.py (shown for reading). One source field, three semantic copies.
+# PUT papers-scibert
+# { "mappings": { "properties": {
+#     "abstract": { "type": "text", "copy_to": ["abstract_scibert","abstract_jina","abstract_elser"] },
+#     "abstract_scibert": { "type": "semantic_text", "inference_id": "scibert-gcp" },
+#     "abstract_jina":    { "type": "semantic_text", "inference_id": ".jina-embeddings-v5-text-small" },
+#     "abstract_elser":   { "type": "semantic_text", "inference_id": ".elser-2-elastic" } } } }
+
+# 6g. Self-hosted SciBERT. Ingest-time embedding went out to the VM too, not just this query.
+GET papers-scibert/_search
+{ "size": 3, "_source": ["title","field","year"],
+  "query": { "semantic": { "field": "abstract_scibert",
+    "query": "how can we keep perovskite photovoltaic devices from degrading under humidity and heat" } } }
+
+# 6h. EIS-hosted general-purpose embedding model, same query, same documents.
+GET papers-scibert/_search
+{ "size": 3, "_source": ["title","field","year"],
+  "query": { "semantic": { "field": "abstract_jina",
+    "query": "how can we keep perovskite photovoltaic devices from degrading under humidity and heat" } } }
+
+# 6i. Hybrid: your model carries the semantic leg, BM25 the lexical one. RRF fuses them.
+GET papers-scibert/_search
+{ "size": 5, "_source": ["title","field"],
+  "retriever": { "rrf": { "rank_window_size": 20, "retrievers": [
+    { "standard": { "query": { "multi_match": {
+        "query": "how can we keep perovskite photovoltaic devices from degrading under humidity and heat",
+        "fields": ["title^2","abstract"] } } } },
+    { "standard": { "query": { "semantic": { "field": "abstract_scibert",
+        "query": "how can we keep perovskite photovoltaic devices from degrading under humidity and heat" } } } } ] } } }
+
+# 6j. Failure story worth showing: stop the VM and run 6g again.
+#     gcloud compute instances stop scibert-inference --zone us-central1-a
+#     -> the semantic query 500s, while 6h (EIS) keeps working. That is the operational cost of BYO.
+
+# ===== SECOND MODEL ON THE SAME VM: ChemBERTa over SMILES =====
+# Prerequisites: 30_molecules_fetch.py, 31_molecules_index.py (molecules-chemberta, 93 PubChem structures).
+# One VM, two models, two endpoints. ChemBERTa reads SMILES strings, not prose.
+
+# 6k. Both self-hosted endpoints, side by side with the EIS ones.
+GET _inference/text_embedding/chemberta-gcp
+
+# 6l. Embed a structure. The input is SMILES notation, not English.
+POST _inference/text_embedding/chemberta-gcp
+{ "input": "CC(=O)Oc1ccccc1C(=O)O" }
+
+# 6m. Structural similarity search: find molecules like aspirin, by structure alone.
+#     Aspirin itself scores exactly 1.0000; look at what follows it.
+GET molecules-chemberta/_search
+{ "size": 6, "_source": ["name","klass","formula","mw"],
+  "query": { "semantic": { "field": "smiles_chemberta", "query": "CC(=O)Oc1ccccc1C(=O)O" } } }
+
+# 6n. Same index, plain-language query against the EIS-embedded name field.
+#     Two models, two fields, one index, one API.
+GET molecules-chemberta/_search
+{ "size": 5, "_source": ["name","klass"],
+  "query": { "semantic": { "field": "name_semantic", "query": "drug for lowering cholesterol" } } }
+
+# 6o. Structure search with a property filter -- the thing a vector DB alone cannot do.
+GET molecules-chemberta/_search
+{ "size": 5, "_source": ["name","klass","mw","logp"],
+  "retriever": { "standard": {
+    "query": { "semantic": { "field": "smiles_chemberta", "query": "Cn1c(=O)c2c(ncn2C)n(C)c1=O" } },
+    "filter": [ { "range": { "mw": { "lte": 300 } } } ] } } }
+
+# 6p. Honest comparison (see 32_capture_chemberta.py): across 93 molecules, same-class
+#     precision@5 was ChemBERTa 0.447 vs classical Morgan/Tanimoto fingerprints 0.551,
+#     and the two top-10 lists agreed only 39% of the time. ChemBERTa won on solvents and
+#     SSRIs; it lost badly on beta-blockers (0.33 vs 1.00) and vitamins (0.08 vs 0.23).
+#     The point is not that the model wins. It is that YOUR model plugs into the same API.
+
+# 6q. THE TRAP, and the best 60 seconds of this segment. Same molecule, written the way
+#     PubChem writes it (Kekule: explicit C1=CC=CC=C1 ring) instead of the way RDKit
+#     canonicalises it (aromatic: c1ccccc1). ChemBERTa tokenises characters, so these are
+#     two different inputs -- and aspirin does not even make the top 5 of its own query.
+GET molecules-chemberta/_search
+{ "size": 5, "_source": ["name","klass"],
+  "query": { "semantic": { "field": "smiles_chemberta", "query": "CC(=O)OC1=CC=CC=C1C(=O)O" } } }
+# Compare with 6m. Canonical form: aspirin at 1.0000. Kekule form: aspirin absent, ascorbic
+# acid on top at 0.886. The lesson generalises past chemistry -- if your model reads a
+# notation, you must normalise queries and documents the SAME way before they reach it.
+# 30_molecules_fetch.py canonicalises every structure with RDKit for exactly this reason.

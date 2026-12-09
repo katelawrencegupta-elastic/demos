@@ -1,0 +1,656 @@
+# ===== HYBRID SEARCH: ADDING LEXICAL TO SEMANTIC (chemistry / materials, formula-heavy queries) =====
+# Prerequisites once: 43_chem_multi_prepare.py, 44_chem_multi_index.py (index chem-multi), 45_chem_multi_eval.py, 46_chem_hybrid_flow.py
+# Each step changes one thing. 'Expected' is where the one relevant document ranked when this file was generated
+# (ANN search moves scores in the third decimal; a rank can shift by one).
+
+# ---------- chemrxiv-formula: a query where BM25 HELPS ----------
+# Query: What experimental parameter was varied to minimize the electrical resistance of Nb-doped TiO2 thin films?
+# Relevant doc(s): chemrxiv:66708e2e5101a2ffa8cbd354_187
+
+# A. Lexical only (BM25): exact tokens, no meaning
+# Expected: rank 1
+GET chem-multi/_search
+{
+  "size": 10,
+  "_source": [
+    "doc_id",
+    "source"
+  ],
+  "retriever": {
+    "standard": {
+      "query": {
+        "match": {
+          "content": "What experimental parameter was varied to minimize the electrical resistance of Nb-doped TiO2 thin films?"
+        }
+      }
+    }
+  }
+}
+
+# B. Semantic only: Jina v5 (general-purpose)
+# Expected: rank 18
+GET chem-multi/_search
+{
+  "size": 10,
+  "_source": [
+    "doc_id",
+    "source"
+  ],
+  "retriever": {
+    "standard": {
+      "query": {
+        "semantic": {
+          "field": "text_jina",
+          "query": "What experimental parameter was varied to minimize the electrical resistance of Nb-doped TiO2 thin films?"
+        }
+      }
+    }
+  }
+}
+
+# C. Semantic only: SciBERT (scientific prose) on the GCP VM
+# Expected: not in top 50
+GET chem-multi/_search
+{
+  "size": 10,
+  "_source": [
+    "doc_id",
+    "source"
+  ],
+  "retriever": {
+    "standard": {
+      "query": {
+        "semantic": {
+          "field": "text_scibert",
+          "query": "What experimental parameter was varied to minimize the electrical resistance of Nb-doped TiO2 thin films?"
+        }
+      }
+    }
+  }
+}
+
+# D. Semantic only: ChemBERTa (SMILES / chemistry strings) on the GCP VM
+# Expected: not in top 50
+GET chem-multi/_search
+{
+  "size": 10,
+  "_source": [
+    "doc_id",
+    "source"
+  ],
+  "retriever": {
+    "standard": {
+      "query": {
+        "semantic": {
+          "field": "text_chemberta",
+          "query": "What experimental parameter was varied to minimize the electrical resistance of Nb-doped TiO2 thin films?"
+        }
+      }
+    }
+  }
+}
+
+# E. Fuse the three semantic models with RRF
+# Expected: not in top 50
+GET chem-multi/_search
+{
+  "size": 10,
+  "_source": [
+    "doc_id",
+    "source"
+  ],
+  "retriever": {
+    "rrf": {
+      "retrievers": [
+        {
+          "standard": {
+            "query": {
+              "semantic": {
+                "field": "text_jina",
+                "query": "What experimental parameter was varied to minimize the electrical resistance of Nb-doped TiO2 thin films?"
+              }
+            }
+          }
+        },
+        {
+          "standard": {
+            "query": {
+              "semantic": {
+                "field": "text_scibert",
+                "query": "What experimental parameter was varied to minimize the electrical resistance of Nb-doped TiO2 thin films?"
+              }
+            }
+          }
+        },
+        {
+          "standard": {
+            "query": {
+              "semantic": {
+                "field": "text_chemberta",
+                "query": "What experimental parameter was varied to minimize the electrical resistance of Nb-doped TiO2 thin films?"
+              }
+            }
+          }
+        }
+      ],
+      "rank_window_size": 100
+    }
+  }
+}
+
+# F. HYBRID: add BM25 to the fusion. One extra retriever; nothing is re-indexed
+# Expected: rank 16
+GET chem-multi/_search
+{
+  "size": 10,
+  "_source": [
+    "doc_id",
+    "source"
+  ],
+  "retriever": {
+    "rrf": {
+      "retrievers": [
+        {
+          "standard": {
+            "query": {
+              "match": {
+                "content": "What experimental parameter was varied to minimize the electrical resistance of Nb-doped TiO2 thin films?"
+              }
+            }
+          }
+        },
+        {
+          "standard": {
+            "query": {
+              "semantic": {
+                "field": "text_jina",
+                "query": "What experimental parameter was varied to minimize the electrical resistance of Nb-doped TiO2 thin films?"
+              }
+            }
+          }
+        },
+        {
+          "standard": {
+            "query": {
+              "semantic": {
+                "field": "text_scibert",
+                "query": "What experimental parameter was varied to minimize the electrical resistance of Nb-doped TiO2 thin films?"
+              }
+            }
+          }
+        },
+        {
+          "standard": {
+            "query": {
+              "semantic": {
+                "field": "text_chemberta",
+                "query": "What experimental parameter was varied to minimize the electrical resistance of Nb-doped TiO2 thin films?"
+              }
+            }
+          }
+        }
+      ],
+      "rank_window_size": 100
+    }
+  }
+}
+
+# G. Turn the dial: weight BM25 x2 inside the RRF (try 0.5, 1, 4 and watch the rank move)
+# Expected: rank 10
+GET chem-multi/_search
+{
+  "size": 10,
+  "_source": [
+    "doc_id",
+    "source"
+  ],
+  "retriever": {
+    "rrf": {
+      "retrievers": [
+        {
+          "retriever": {
+            "standard": {
+              "query": {
+                "match": {
+                  "content": "What experimental parameter was varied to minimize the electrical resistance of Nb-doped TiO2 thin films?"
+                }
+              }
+            }
+          },
+          "weight": 2.0
+        },
+        {
+          "retriever": {
+            "standard": {
+              "query": {
+                "semantic": {
+                  "field": "text_jina",
+                  "query": "What experimental parameter was varied to minimize the electrical resistance of Nb-doped TiO2 thin films?"
+                }
+              }
+            }
+          },
+          "weight": 1.0
+        },
+        {
+          "retriever": {
+            "standard": {
+              "query": {
+                "semantic": {
+                  "field": "text_scibert",
+                  "query": "What experimental parameter was varied to minimize the electrical resistance of Nb-doped TiO2 thin films?"
+                }
+              }
+            }
+          },
+          "weight": 1.0
+        },
+        {
+          "retriever": {
+            "standard": {
+              "query": {
+                "semantic": {
+                  "field": "text_chemberta",
+                  "query": "What experimental parameter was varied to minimize the electrical resistance of Nb-doped TiO2 thin films?"
+                }
+              }
+            }
+          },
+          "weight": 1.0
+        }
+      ],
+      "rank_window_size": 100
+    }
+  }
+}
+
+# H. Rerank the hybrid candidates with a cross-encoder (top 50)
+# Expected: rank 1
+GET chem-multi/_search
+{
+  "size": 10,
+  "_source": [
+    "doc_id",
+    "source"
+  ],
+  "retriever": {
+    "text_similarity_reranker": {
+      "retriever": {
+        "rrf": {
+          "retrievers": [
+            {
+              "standard": {
+                "query": {
+                  "match": {
+                    "content": "What experimental parameter was varied to minimize the electrical resistance of Nb-doped TiO2 thin films?"
+                  }
+                }
+              }
+            },
+            {
+              "standard": {
+                "query": {
+                  "semantic": {
+                    "field": "text_jina",
+                    "query": "What experimental parameter was varied to minimize the electrical resistance of Nb-doped TiO2 thin films?"
+                  }
+                }
+              }
+            },
+            {
+              "standard": {
+                "query": {
+                  "semantic": {
+                    "field": "text_scibert",
+                    "query": "What experimental parameter was varied to minimize the electrical resistance of Nb-doped TiO2 thin films?"
+                  }
+                }
+              }
+            },
+            {
+              "standard": {
+                "query": {
+                  "semantic": {
+                    "field": "text_chemberta",
+                    "query": "What experimental parameter was varied to minimize the electrical resistance of Nb-doped TiO2 thin films?"
+                  }
+                }
+              }
+            }
+          ],
+          "rank_window_size": 100
+        }
+      },
+      "field": "content",
+      "inference_id": ".jina-reranker-v3",
+      "inference_text": "What experimental parameter was varied to minimize the electrical resistance of Nb-doped TiO2 thin films?",
+      "rank_window_size": 50
+    }
+  }
+}
+
+# ---------- coconut-formula: a query where BM25 HELPS ----------
+# Query: 3C10H10N2O2.Fe
+# Relevant doc(s): coconut:doc2750
+
+# A. Lexical only (BM25): exact tokens, no meaning
+# Expected: rank 12
+GET chem-multi/_search
+{
+  "size": 10,
+  "_source": [
+    "doc_id",
+    "source"
+  ],
+  "retriever": {
+    "standard": {
+      "query": {
+        "match": {
+          "content": "3C10H10N2O2.Fe"
+        }
+      }
+    }
+  }
+}
+
+# B. Semantic only: Jina v5 (general-purpose)
+# Expected: rank 4
+GET chem-multi/_search
+{
+  "size": 10,
+  "_source": [
+    "doc_id",
+    "source"
+  ],
+  "retriever": {
+    "standard": {
+      "query": {
+        "semantic": {
+          "field": "text_jina",
+          "query": "3C10H10N2O2.Fe"
+        }
+      }
+    }
+  }
+}
+
+# C. Semantic only: SciBERT (scientific prose) on the GCP VM
+# Expected: not in top 50
+GET chem-multi/_search
+{
+  "size": 10,
+  "_source": [
+    "doc_id",
+    "source"
+  ],
+  "retriever": {
+    "standard": {
+      "query": {
+        "semantic": {
+          "field": "text_scibert",
+          "query": "3C10H10N2O2.Fe"
+        }
+      }
+    }
+  }
+}
+
+# D. Semantic only: ChemBERTa (SMILES / chemistry strings) on the GCP VM
+# Expected: not in top 50
+GET chem-multi/_search
+{
+  "size": 10,
+  "_source": [
+    "doc_id",
+    "source"
+  ],
+  "retriever": {
+    "standard": {
+      "query": {
+        "semantic": {
+          "field": "text_chemberta",
+          "query": "3C10H10N2O2.Fe"
+        }
+      }
+    }
+  }
+}
+
+# E. Fuse the three semantic models with RRF
+# Expected: rank 22
+GET chem-multi/_search
+{
+  "size": 10,
+  "_source": [
+    "doc_id",
+    "source"
+  ],
+  "retriever": {
+    "rrf": {
+      "retrievers": [
+        {
+          "standard": {
+            "query": {
+              "semantic": {
+                "field": "text_jina",
+                "query": "3C10H10N2O2.Fe"
+              }
+            }
+          }
+        },
+        {
+          "standard": {
+            "query": {
+              "semantic": {
+                "field": "text_scibert",
+                "query": "3C10H10N2O2.Fe"
+              }
+            }
+          }
+        },
+        {
+          "standard": {
+            "query": {
+              "semantic": {
+                "field": "text_chemberta",
+                "query": "3C10H10N2O2.Fe"
+              }
+            }
+          }
+        }
+      ],
+      "rank_window_size": 100
+    }
+  }
+}
+
+# F. HYBRID: add BM25 to the fusion. One extra retriever; nothing is re-indexed
+# Expected: rank 3
+GET chem-multi/_search
+{
+  "size": 10,
+  "_source": [
+    "doc_id",
+    "source"
+  ],
+  "retriever": {
+    "rrf": {
+      "retrievers": [
+        {
+          "standard": {
+            "query": {
+              "match": {
+                "content": "3C10H10N2O2.Fe"
+              }
+            }
+          }
+        },
+        {
+          "standard": {
+            "query": {
+              "semantic": {
+                "field": "text_jina",
+                "query": "3C10H10N2O2.Fe"
+              }
+            }
+          }
+        },
+        {
+          "standard": {
+            "query": {
+              "semantic": {
+                "field": "text_scibert",
+                "query": "3C10H10N2O2.Fe"
+              }
+            }
+          }
+        },
+        {
+          "standard": {
+            "query": {
+              "semantic": {
+                "field": "text_chemberta",
+                "query": "3C10H10N2O2.Fe"
+              }
+            }
+          }
+        }
+      ],
+      "rank_window_size": 100
+    }
+  }
+}
+
+# G. Turn the dial: weight BM25 x2 inside the RRF (try 0.5, 1, 4 and watch the rank move)
+# Expected: rank 4
+GET chem-multi/_search
+{
+  "size": 10,
+  "_source": [
+    "doc_id",
+    "source"
+  ],
+  "retriever": {
+    "rrf": {
+      "retrievers": [
+        {
+          "retriever": {
+            "standard": {
+              "query": {
+                "match": {
+                  "content": "3C10H10N2O2.Fe"
+                }
+              }
+            }
+          },
+          "weight": 2.0
+        },
+        {
+          "retriever": {
+            "standard": {
+              "query": {
+                "semantic": {
+                  "field": "text_jina",
+                  "query": "3C10H10N2O2.Fe"
+                }
+              }
+            }
+          },
+          "weight": 1.0
+        },
+        {
+          "retriever": {
+            "standard": {
+              "query": {
+                "semantic": {
+                  "field": "text_scibert",
+                  "query": "3C10H10N2O2.Fe"
+                }
+              }
+            }
+          },
+          "weight": 1.0
+        },
+        {
+          "retriever": {
+            "standard": {
+              "query": {
+                "semantic": {
+                  "field": "text_chemberta",
+                  "query": "3C10H10N2O2.Fe"
+                }
+              }
+            }
+          },
+          "weight": 1.0
+        }
+      ],
+      "rank_window_size": 100
+    }
+  }
+}
+
+# H. Rerank the hybrid candidates with a cross-encoder (top 50)
+# Expected: rank 8
+GET chem-multi/_search
+{
+  "size": 10,
+  "_source": [
+    "doc_id",
+    "source"
+  ],
+  "retriever": {
+    "text_similarity_reranker": {
+      "retriever": {
+        "rrf": {
+          "retrievers": [
+            {
+              "standard": {
+                "query": {
+                  "match": {
+                    "content": "3C10H10N2O2.Fe"
+                  }
+                }
+              }
+            },
+            {
+              "standard": {
+                "query": {
+                  "semantic": {
+                    "field": "text_jina",
+                    "query": "3C10H10N2O2.Fe"
+                  }
+                }
+              }
+            },
+            {
+              "standard": {
+                "query": {
+                  "semantic": {
+                    "field": "text_scibert",
+                    "query": "3C10H10N2O2.Fe"
+                  }
+                }
+              }
+            },
+            {
+              "standard": {
+                "query": {
+                  "semantic": {
+                    "field": "text_chemberta",
+                    "query": "3C10H10N2O2.Fe"
+                  }
+                }
+              }
+            }
+          ],
+          "rank_window_size": 100
+        }
+      },
+      "field": "content",
+      "inference_id": ".jina-reranker-v3",
+      "inference_text": "3C10H10N2O2.Fe",
+      "rank_window_size": 50
+    }
+  }
+}
