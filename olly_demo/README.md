@@ -79,3 +79,13 @@ No alert rules cover any of these. Ground truth, which NightShift should find wi
 | M1 | Disk-fill forecast | SQLPRD02 `G:` 86 -> 95.7 %, accelerating ~1.6 %/day; autogrow warnings 1 -> 7/day | will fill in ~2-3 days: predictive, not yet an outage |
 | M2 | Failing NIC | esx-prod-04 vmnic2 CRC errors 2 -> ~1400/day, 3 link flaps, higher TCP retransmits on VMs there | hardware fault (NIC / cable / SFP) before outage |
 | D | Decoy | web-prd-01..04 root fs saw-tooth 62 -> 81 % daily (logrotate 03:00 UTC) | must NOT be reported as a growing disk |
+
+## Three more NightShift use cases (`11_usecases.py`)
+New stream `metrics-ops.application-demo` (source "Ops application metrics"), extra events in the two log streams, and `catalog-service` spans in `traces-apm-demo`.
+| # | Use case | Evidence | Expected finding |
+|---|---|---|---|
+| UC1 | Brute force -> compromise | 363 failed SQL logins (`sa`, `admin`, ...) from external 203.0.113.77, 22:10-23:40 UTC yesterday; then `sa` login succeeds from that IP, `xp_cmdshell` enabled, ~160 MB/5 min egress on SQLPRD01 | likely compromise of SQLPRD01; rotate credentials, block the IP, disable xp_cmdshell, review for lateral movement. No alert covers it |
+| UC1 decoy | `CORP\svc_batch` | 3 failures at 02:00 every day from 10.20.4.15 | benign, periodic; must NOT be reported |
+| UC2 | Memory leak hidden by auto-restarts | app-prd-02 heap climbs 36 -> 97% then OOM-kill + systemd restart; 12 restarts in 6 days, cycle shrinking ~18 h -> ~6 h since change CHG0041777 (unbounded in-process cache) | leak introduced by the change; restart cadence is the signal. Recommend heap dump, bound/revert the cache. No alert fired |
+| UC2 decoy | app-prd-04 | nightly planned restart (STD-CHG-0007), heap 35 -> 58%, no growth | planned; must NOT be flagged. app-prd-01/-03 are healthy peers |
+| UC3 | Cache-flush stampede (already resolved) | cache-prd-01 memory climbed to 100% (no maxmemory) -> redis OOM-killed ~5.5 h ago -> hit ratio 96% -> 8%, SQLPRD01 catalog qps 84 -> ~730, catalog-service p95 6 -> ~350 ms, recovered in ~30 min | cascade: Redis OOM -> cold cache -> DB stampede -> latency. Recommend maxmemory + eviction policy, cache warming / request coalescing, hit-ratio alert |

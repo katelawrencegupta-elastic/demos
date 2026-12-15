@@ -15,6 +15,9 @@ SOURCES = [
     {"title": "Ops capacity and network metrics",
      "description": "10-minute filesystem usage, TCP retransmits, hypervisor NIC error counters and AWS EBS burst balance / queue length for the ops fleet.",
      "esql": "FROM metrics-ops.capacity-*", "tags": ["olly-demo", "metrics"]},
+    {"title": "Ops application metrics",
+     "description": "5-minute JVM heap and GC pauses for order-service hosts, Redis cache memory and hit ratio, catalog query rate and network egress on SQL Server.",
+     "esql": "FROM metrics-ops.application-*", "tags": ["olly-demo", "metrics"]},
 ]
 ex = lambda t, p: kb("POST", "/api/agent_builder/tools/_execute", {"tool_id": t, "tool_params": p})["results"][0]
 have = {s["title"] for s in ex("observability.nightshift.source_list", {})["data"]["sources"]}
