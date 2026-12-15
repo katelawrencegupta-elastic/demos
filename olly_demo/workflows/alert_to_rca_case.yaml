@@ -1,0 +1,77 @@
+name: Alert to RCA case
+description: When an ops alert fires, open an Observability case, have the Ops RCA agent investigate in stages (scope, root cause, remediation) and post each stage as a case comment.
+enabled: true
+tags:
+  - olly-demo
+  - rca
+triggers:
+  - type: alert
+steps:
+  - name: create_case
+    type: cases.createCase
+    with:
+      title: "{{ event.rule.name }}"
+      description: >-
+        Opened automatically by the Alert to RCA case workflow. Rule: {{ event.rule.name }}.
+        The Ops RCA agent is investigating; its findings are posted below as comments.
+      owner: observability
+      severity: high
+      tags:
+        - olly-demo
+        - auto-rca
+      settings:
+        syncAlerts: false
+        extractObservables: false
+  - name: note_started
+    type: cases.addComment
+    with:
+      case_id: "{{ steps.create_case.output.case.id }}"
+      comment: "**RCA started.** Alert `{{ event.rule.name }}` fired. The Ops RCA agent is gathering evidence; updates will follow in this case."
+  - name: rca_scope
+    type: ai.agent
+    agent-id: ops-rca-agent
+    create-conversation: true
+    with:
+      message: >-
+        An alert just fired. Alert context (JSON): {{ event | json }}
+
+        STEP 1 of 3 - SCOPE AND IMPACT ONLY. Identify the affected host(s)/VM(s), platform, cluster and the time the problem started.
+        State whether this looks planned (change id, manual failover) or unplanned. List other VMs or services hit at the same time
+        and any application impact. Be concise (max 150 words). Do not give a root cause yet. Do not start with a title or heading.
+  - name: post_scope
+    type: cases.addComment
+    with:
+      case_id: "{{ steps.create_case.output.case.id }}"
+      comment: "### 1. Scope & impact\n\n{{ steps.rca_scope.output.message }}"
+  - name: rca_root_cause
+    type: ai.agent
+    agent-id: ops-rca-agent
+    with:
+      conversation_id: "{{ steps.rca_scope.output.conversation_id }}"
+      message: >-
+        STEP 2 of 3 - ROOT CAUSE. Build the UTC timeline (earliest first, one line per event) back from the symptom to the earliest
+        event you can support with data, then give the root cause with confidence (high/medium/low) and what evidence is missing.
+        Check the guest, hypervisor/cloud and shared-storage layers. Do not start with a title or heading.
+  - name: post_root_cause
+    type: cases.addComment
+    with:
+      case_id: "{{ steps.create_case.output.case.id }}"
+      comment: "### 2. Root cause analysis\n\n{{ steps.rca_root_cause.output.message }}"
+  - name: rca_actions
+    type: ai.agent
+    agent-id: ops-rca-agent
+    with:
+      conversation_id: "{{ steps.rca_scope.output.conversation_id }}"
+      message: >-
+        STEP 3 of 3 - REMEDIATION. Give a prioritized list of at most 5 concrete actions for the on-call engineer (immediate, then
+        follow-up), and say what to verify to confirm recovery. End with a one-line summary suitable for an incident channel. Do not start with a title or heading.
+  - name: post_actions
+    type: cases.addComment
+    with:
+      case_id: "{{ steps.create_case.output.case.id }}"
+      comment: "### 3. Recommended actions\n\n{{ steps.rca_actions.output.message }}"
+  - name: note_done
+    type: cases.addComment
+    with:
+      case_id: "{{ steps.create_case.output.case.id }}"
+      comment: "**RCA complete.** Agent: `ops-rca-agent`. Continue the conversation in Agent Builder to dig deeper."
