@@ -9,6 +9,12 @@ SOURCES = [
     {"title": "Ops host metrics",
      "description": "2-5 minute CPU, memory, disk and datastore latency, SQL throughput and I/O stalls, and app response/5xx for VMs, EC2 instances and hypervisor hosts.",
      "esql": "FROM metrics-ops.host-*", "tags": ["olly-demo", "metrics"]},
+    {"title": "Ops service traces",
+     "description": "APM-style distributed traces (web-frontend -> order-service -> inventory-service, SQL Server AG-PROD, payment provider): transactions and spans with durations, outcomes and service versions.",
+     "esql": "FROM traces-apm-*", "tags": ["olly-demo", "traces"]},
+    {"title": "Ops capacity and network metrics",
+     "description": "10-minute filesystem usage, TCP retransmits, hypervisor NIC error counters and AWS EBS burst balance / queue length for the ops fleet.",
+     "esql": "FROM metrics-ops.capacity-*", "tags": ["olly-demo", "metrics"]},
 ]
 ex = lambda t, p: kb("POST", "/api/agent_builder/tools/_execute", {"tool_id": t, "tool_params": p})["results"][0]
 have = {s["title"] for s in ex("observability.nightshift.source_list", {})["data"]["sources"]}
