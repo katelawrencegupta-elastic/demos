@@ -190,6 +190,7 @@ def ebs_balance(ts):
 def capacity():
     vms = [e for e in g.FLEET.values() if e["kind"] in ("vm", "ec2")]
     basepct = {e["name"]: random.uniform(34, 58) for e in vms}
+    VOLUME_ID = {e["name"]: "vol-0" + hx(16) for e in vms if e["kind"] == "ec2"}   # one stable volume per instance
     t = START
     while t <= now:
         ts = t + M(seconds=random.randint(0, 40))
@@ -214,7 +215,7 @@ def capacity():
             if e["kind"] == "ec2":
                 bal = ebs_balance(ts) if n == "aws-api-03" else min(100.0, 97 + random.gauss(0, 1.2))
                 bal = max(0.0, bal)
-                TDOCS_CAP.append({**g.base(ts, e), "aws.ebs.volume_id": "vol-0" + hx(16), "aws.ebs.volume_type": "gp2",
+                TDOCS_CAP.append({**g.base(ts, e), "aws.ebs.volume_id": VOLUME_ID[n], "aws.ebs.volume_type": "gp2",
                                   "aws.ebs.burst_balance.pct": round(bal, 1), "aws.ebs.volume_queue_length": round(random.uniform(6, 11) if bal < 1 else random.uniform(0.1, 0.6), 2),
                                   "aws.ebs.volume_read_ops": round(max(50, random.gauss(180 if bal > 1 else 90, 20))), **stamp})
         for h in g.ESX:
