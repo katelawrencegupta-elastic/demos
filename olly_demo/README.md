@@ -75,7 +75,7 @@ No alert rules cover any of these. Ground truth, which NightShift should find wi
 |---|---|---|---|
 | T1 | N+1 query regression | `POST /orders` goes from ~5 to ~29 spans/request at `order-service` 2.15.0; deploy event dep-88213 ~30 h ago | latency regression caused by the deploy: per-item SELECTs instead of one batched query; recommend fixing the query / rollback |
 | T2 | Payment provider timeouts | ~40 min, ~7 h ago: `api.paymentprovider.example` spans 5000 ms / 504, retries, checkout 502s | resolved external dependency incident with customer impact; no alert; recommend timeout/circuit breaker + a rule |
-| T3 + M3 | Cross-signal slowdown | `inventory-service` on aws-api-03 ~110 ms vs 7 ms, 12:30-16:00 UTC, last 3 days; EBS burst balance hits 0 in the same window | gp2 credit exhaustion on one host; recommend gp3 / larger volume. Must link traces to metrics |
+| T3 + M3 | Cross-signal slowdown | `inventory-service` on aws-api-03 ~110 ms vs 7 ms, ~13:20-15:50 UTC, last 3 days; EBS burst balance is under 10% (0% from 13:30 to 15:00) in the same window | gp2 credit exhaustion on one host; recommend gp3 / larger volume. Must link traces to metrics |
 | M1 | Disk-fill forecast | SQLPRD02 `G:` 86 -> 95.7 %, accelerating ~1.6 %/day; autogrow warnings 1 -> 7/day | will fill in ~2-3 days: predictive, not yet an outage |
 | M2 | Failing NIC | esx-prod-04 vmnic2 CRC errors 2 -> ~1400/day, 3 link flaps, higher TCP retransmits on VMs there | hardware fault (NIC / cable / SFP) before outage |
 | D | Decoy | web-prd-01..04 root fs saw-tooth 62 -> 81 % daily (logrotate 03:00 UTC) | must NOT be reported as a growing disk |

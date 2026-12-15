@@ -5,7 +5,7 @@ New data streams (templates created here):  traces-apm-demo   metrics-ops.capaci
 Planted conditions (ground truth; see README):
   T1  N+1 query regression      order-service 2.15.0 (deploy ~30h ago): POST /orders goes from 1 batched SQL span to 18-32 per-item SELECTs
   T2  External dependency       api.paymentprovider.example times out (5 s) for 40 min ~7h ago; retries; checkout 502s; self-resolved, no alert
-  T3  Cross-signal slowdown     inventory-service on aws-api-03 is 8x slower 12:30-16:00 UTC on each of the last 3 days = its gp2 EBS volume out of burst credits
+  T3  Cross-signal slowdown     inventory-service on aws-api-03 is 8x slower ~13:20-15:50 UTC on each of the last 3 days = its gp2 EBS volume out of burst credits (balance < 10%)
   M1  Disk-fill forecast        SQLPRD02 G: used 86% -> ~95.6% over 8 days, accelerating (~1.6 %/day now, full in ~2.7 days); autogrow warnings increasing
   M2  Failing NIC               esx-prod-04 vmnic2 CRC errors / drops growing exponentially since ~day 3.5, link flaps, TCP retransmits up on its VMs
   M3  EBS credit exhaustion     aws-api-03 burst balance hits 0 daily (the cause of T3)
@@ -60,8 +60,8 @@ TDOCS = []
 
 
 def ebs_low(ts):
-    """aws-api-03 gp2 volume is out of credits (affected days only)."""
-    return ts.date() >= (now - M(days=2)).date() and 12.5 <= ts.hour + ts.minute / 60 < 16.0
+    """aws-api-03 gp2 volume is effectively out of credits (balance < 10%, affected days only) - same curve as ebs_balance()."""
+    return ts.date() >= (now - M(days=2)).date() and ebs_balance(ts) < 10
 
 
 def tdoc(ts, svc, host, **f):
