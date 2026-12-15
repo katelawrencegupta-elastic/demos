@@ -7,9 +7,12 @@ import urllib.request
 import urllib.error
 import sys
 
-# usage: setup_env.py                         -> .env for the main demo project
-#        setup_env.py .env.empty <es_url>     -> a second (test) project, used with ENV_FILE=.env.empty
-ES_URL = (sys.argv[2] if len(sys.argv) > 2 else "https://klgollydemo-f21bf2.es.us-east-1.aws.elastic.cloud:443").rstrip("/")
+# usage: setup_env.py [env_file] [es_url]
+#   env_file defaults to .env (main demo project); use e.g. .env.test for a second project, then ENV_FILE=.env.test
+#   es_url   is taken from the 2nd argument, else $ELASTICSEARCH_URL, else prompted (no project URL is hardcoded)
+ES_URL = (sys.argv[2] if len(sys.argv) > 2 else os.environ.get("ELASTICSEARCH_URL") or input("Elasticsearch URL (https://<project>.es.<region>...:443): ")).strip().rstrip("/")
+if not ES_URL.startswith("https://"):
+    raise SystemExit("Elasticsearch URL must start with https://")
 ENV_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), sys.argv[1] if len(sys.argv) > 1 else ".env")
 
 

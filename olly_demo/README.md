@@ -5,7 +5,7 @@ with planned *and* unplanned events, plus Elastic detection and automated RCA.
 
 | Step | Script | What it does |
 |---|---|---|
-| 0 | `setup_env.py` | prompts for the API key (hidden), verifies it, writes `.env` |
+| 0 | `setup_env.py` | prompts for the project URL and API key (hidden), verifies them, writes `.env` (or `.env.<name>` via the first argument) |
 | 1 | `01_setup_streams.py` | index templates -> data streams `logs-ops.events-demo`, `logs-sqlserver.errorlog-demo`, `metrics-ops.host-demo` |
 | 2 | `02_generate_load.py` | backfills 24h of data with all scenarios; `--replay <scenario>` plays an incident live |
 | 3 | `03_rca.py` | classifies every unclean reboot, writes `ops-rca-findings` |
