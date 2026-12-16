@@ -681,6 +681,16 @@ def allow_backfill():
     Widen the window via the supported @custom component templates so a week can be backfilled."""
     for ds in ("metrics-aws_bedrock.runtime@custom", "metrics-aws_bedrock.guardrails@custom"):
         es("PUT", f"/_component_template/{ds}", {"template": {"settings": {"index.look_back_time": "7d"}}})
+    # OpenAI audit: the dashboard's Resource Type / Principal Type dropdowns read role.assignment fields that the integration
+    # leaves to dynamic mapping, so they would not exist until a matching event is indexed. Map them up front.
+    role = {"properties": {k: {"type": "keyword"} for k in ("principal_id", "principal_type", "resource_id", "resource_type")}}
+    # source.ip: this shared project also holds logs-sqlserver.errorlog-demo, which maps source.ip as keyword. Against the
+    # integration's `ip` mapping that is a type conflict in the logs-* data view ("Field source.ip is of the wrong type" on
+    # the Top Source IPs panel). Matching the other index's type removes the conflict; geoip still runs on the string.
+    es("PUT", "/_component_template/logs-openai.audit@custom", {"template": {"mappings": {"properties": {
+        "source": {"properties": {"ip": {"type": "keyword"}}},
+        "openai": {"properties": {"audit": {"properties": {"role": {"properties": {"assignment": {"properties": {
+            "created": role, "deleted": role}}}}}}}}}}}})
 
 
 if __name__ == "__main__":
