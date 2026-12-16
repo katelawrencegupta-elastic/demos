@@ -89,3 +89,20 @@ New stream `metrics-ops.application-demo` (source "Ops application metrics"), ex
 | UC2 | Memory leak hidden by auto-restarts | app-prd-02 heap climbs 36 -> 97% then OOM-kill + systemd restart; 12 restarts in 6 days, cycle shrinking ~18 h -> ~6 h since change CHG0041777 (unbounded in-process cache) | leak introduced by the change; restart cadence is the signal. Recommend heap dump, bound/revert the cache. No alert fired |
 | UC2 decoy | app-prd-04 | nightly planned restart (STD-CHG-0007), heap 35 -> 58%, no growth | planned; must NOT be flagged. app-prd-01/-03 are healthy peers |
 | UC3 | Cache-flush stampede (already resolved) | cache-prd-01 memory climbed to 100% (no maxmemory) -> redis OOM-killed ~5.5 h ago -> hit ratio 96% -> 8%, SQLPRD01 catalog qps 84 -> ~730, catalog-service p95 6 -> ~350 ms, recovered in ~30 min | cascade: Redis OOM -> cold cache -> DB stampede -> latency. Recommend maxmemory + eviction policy, cache warming / request coalescing, hit-ratio alert |
+
+## Three more NightShift use cases (`12_more_usecases.py`)
+Run after 02 and 10 (independent of 11). New stream `metrics-ops.platform-demo` (source "Ops platform metrics", created by the script), extra events in the two log
+streams, and `pricing-service` / `cart-service` spans in `traces-apm-demo`. Idempotent. No alert rule covers any of these.
+| # | Use case | Evidence | Expected finding |
+|---|---|---|---|
+| UC4 | Noisy neighbor | New reporting VM `rpt-prd-01` (CHG0041802, 5 days ago; 16 vCPU, no limit) lands on esx-prod-01 via DRS. Its job runs ~09:30-11:00 UTC daily at ~95% CPU. CPU ready on web-prd-01, app-prd-01, cache-prd-01 and SQLPRD02 goes ~1% -> ~11-13% in that window; app-prd-01 response +~70%, web-prd-01 +~50%. Peers on other hosts (app-prd-02/-03, web-prd-02) are flat | contention on one host caused by one VM; link to the change and the cron job, ruling out storage and host failure. Recommend a CPU limit / shares or move the job to another host / off-hours |
+| UC4 decoy | esx-prod-04 backup | 01:00-01:45 daily (STD-CHG-0012): host CPU +22, CPU ready ~2.8%, no response-time change | planned and harmless; must NOT be flagged |
+| UC5 | Bad canary, silent partial outage | `pricing-service` 2.8.0 (dep-88377, ~26 h ago) paused at 1/3 nodes (aws-api-02, us-east-1b) with `pool.max-size` 40 -> 4. ~25% of its requests wait 3 s on the DB pool and return 503; `HikariPool-1 ... not available` errors on that node. `cart-service` error rate ~8% over the last 26 h (under a typical 10% alert), 0% before | regression localized by service.version / host / AZ to the unpromoted canary and its config change. Recommend rollback or fix the pool size and finishing or aborting the rollout |
+| UC5 decoy | cart-service 2.3.2 | dep-88391, ~20 h ago, all nodes; error rate does not change | harmless deploy that came AFTER the errors began; must NOT be blamed |
+| UC6 | Silent backup failure | CHG0041910 (~5 days ago) rotated `svc_sqlbackup` and changed the NAS ACL: every SQLPRD01 full (01:00) and 15-min log backup fails with OS error 5 (3041 / 18204). Last good full is 4+ days old (`ops.sql.hours_since_full_backup`), log used grows ~1 GB/h with 4 autogrows (40 -> 180 GB), each causing an AG send-queue spike. AG stays SYNCHRONIZED | backups have failed for days (RPO at risk, log growing without bound), caused by the credential/ACL change. Recommend fixing the account/ACL, taking a full backup now, checking log space |
+| UC6 decoy | SQLPRD02 | "backup skipped: not the preferred backup replica" every night at 01:00, info | by design; must NOT be reported as a failure |
+Ground truth:
+```esql
+FROM traces-apm-demo | WHERE service.name == "pricing-service" AND processor.event == "transaction" AND @timestamp > NOW() - 26 hours
+| STATS n = COUNT(*), errs = COUNT(*) WHERE event.outcome == "failure" BY host.name, service.version, cloud.availability_zone
+```
