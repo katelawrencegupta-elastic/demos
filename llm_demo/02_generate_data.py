@@ -4,7 +4,7 @@
   metrics-aws_bedrock.runtime-default      CloudWatch-style runtime metrics (derived from the same requests)
   metrics-aws_bedrock.guardrails-default   guardrail metrics (derived from the same requests)
   (Bedrock Overview extras: error/throttle metrics, image-model metrics, streaming logs with first-byte vs total latency)
-  logs-openai.{completions,rate_limits,images,audio_transcriptions,audio_speeches}-default
+  logs-openai.{completions,rate_limits,images,audio_transcriptions,audio_speeches,audit}-default
   metrics-anthropic_metrics.{usage,cost,rate_limit}-default
 
 usage: 02_generate_data.py [--days 6]  (max 6: Bedrock TSDB metrics accept at most 7d back) [--delete-first]
@@ -489,6 +489,94 @@ def generate_openai_media():
     return docs
 
 
+# --- OpenAI organization audit log (logs-openai.audit): who did what in the OpenAI admin console / API ---
+arng = random.Random(909)   # separate RNG: leaves every other number unchanged
+AUDIT_USERS = {  # id: (email, home site index, weight)
+    "user-m3Qa7tLw": ("priya.nair@aurora-outfitters.example", 0, 0.30),
+    "user-9ZkD2xVe": ("marcus.hale@aurora-outfitters.example", 0, 0.22),
+    "user-Tn5bR8cQ": ("elena.sokolova@aurora-outfitters.example", 1, 0.18),
+    "user-J7wHf1Ys": ("dev.patel@aurora-outfitters.example", 2, 0.20),
+    "user-Q2mLp6Ao": ("sam.okafor@aurora-outfitters.example", 0, 0.10),
+}
+# site: (ip prefix, country, region, region code, city, lat, lon, asn)  (documentation IP ranges: synthetic)
+AUDIT_SITES = [("203.0.113.", "US", "Massachusetts", "MA", "Boston", 42.36, -71.06, 7922),
+               ("198.51.100.", "US", "California", "CA", "San Francisco", 37.77, -122.42, 7018),
+               ("192.0.2.", "GB", "England", "ENG", "London", 51.51, -0.13, 2856)]
+ROGUE_SITE = ("198.18.7.", "RO", "Bucharest", "B", "Bucharest", 44.43, 26.10, 9050)
+AUDIT_AGENTS = ["Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/537.36 Chrome/126.0 Safari/537.36",
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36",
+                "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/605.1.15 Version/17.5 Safari/605.1.15"]
+AUDIT_PROJECTS = [("proj_aurora_support", "Aurora Support"), ("proj_aurora_marketing", "Aurora Marketing")]
+# (event type, weight, extra payload factory)
+AUDIT_EVENTS = [("login.succeeded", 0.20), ("logout.succeeded", 0.12), ("api_key.created", 0.07), ("api_key.updated", 0.05),
+                ("api_key.deleted", 0.04), ("project.updated", 0.06), ("rate_limit.updated", 0.08), ("service_account.created", 0.03),
+                ("invite.sent", 0.04), ("user.updated", 0.05), ("role.assignment.created", 0.04), ("project.created", 0.02),
+                ("organization.updated", 0.02), ("login.failed", 0.08), ("certificate.created", 0.02), ("user.added", 0.03), ("user.deleted", 0.01)]
+
+
+def audit_doc(ts, etype, uid, site, project, agent_ix, actor_type="session"):
+    ip, country, region, rcode, city, lat, lon, asn = site
+    ip = ip + str(arng.randint(10, 240))
+    eid = "audit_log-" + uuid.UUID(int=arng.getrandbits(128)).hex[:24]
+    row = {"id": eid, "type": etype, "effective_at": int(ts.timestamp()),
+           "project": {"id": project[0], "name": project[1]}}
+    if actor_type == "session":
+        row["actor"] = {"type": "session", "session": {
+            "user": {"id": uid, "email": AUDIT_USERS[uid][0]}, "ip_address": ip,
+            "user_agent": AUDIT_AGENTS[agent_ix % len(AUDIT_AGENTS)],
+            "ip_address_details": {"country": country, "city": city, "region": region, "region_code": rcode,
+                                   "latitude": lat, "longitude": lon, "asn": str(asn)}}}
+    else:
+        row["actor"] = {"type": "api_key", "api_key": {"id": "key_" + project[0][-7:], "type": "service_account",
+                                                        "service_account": {"id": "svc_" + project[0][-7:]}}}
+    obj, _, verb = etype.partition(".")
+    payload = {"id": f"{obj}_{uuid.UUID(int=arng.getrandbits(128)).hex[:10]}"}
+    if etype == "api_key.created":
+        payload["data"] = {"scopes": [arng.choice(["resource.model.request", "resource.read", "resource.write"])]}
+    elif etype == "rate_limit.updated":
+        payload["changes_requested"] = {"max_tokens_per_1_minute": arng.choice([400000, 600000, 2000000])}
+    elif etype in ("project.updated", "organization.updated", "user.updated", "api_key.updated"):
+        payload["changes_requested"] = {"title": "Aurora " + arng.choice(["Support", "Marketing", "Data"])}
+    row[etype] = payload
+    return ("logs-openai.audit-default", {
+        "@timestamp": iso(ts), "message": json.dumps(row),
+        "data_stream": {"type": "logs", "dataset": "openai.audit", "namespace": "default"},
+        "event": {"dataset": "openai.audit"}, "tags": ["forwarded", "openai-audit"]})
+
+
+def generate_openai_audit():
+    docs = []
+    uids, uw = list(AUDIT_USERS), [v[2] for v in AUDIT_USERS.values()]
+    etypes, ew = [e[0] for e in AUDIT_EVENTS], [e[1] for e in AUDIT_EVENTS]
+    t = START.replace(minute=0)
+    while t < NOW:
+        d = diurnal(t)
+        for _ in range(max(0, int(arng.gauss(7 * d, (7 * d) ** 0.5)))):
+            ts = t + timedelta(seconds=arng.randint(0, 3599))
+            if ts > NOW:
+                continue
+            etype = arng.choices(etypes, weights=ew)[0]
+            if etype in ("rate_limit.updated", "service_account.created") and arng.random() < 0.5:
+                docs.append(audit_doc(ts, etype, uids[0], AUDIT_SITES[0], arng.choice(AUDIT_PROJECTS), 0, actor_type="api_key"))
+                continue
+            uid = arng.choices(uids, weights=uw)[0]
+            site = AUDIT_SITES[AUDIT_USERS[uid][1]]
+            if arng.random() < 0.04:          # a trip: same person, other site
+                site = AUDIT_SITES[arng.randrange(3)]
+            docs.append(audit_doc(ts, etype, uid, site, arng.choice(AUDIT_PROJECTS), uids.index(uid)))
+        t += timedelta(hours=1)
+    # incident ~6h ago: password-guessing burst against a real account from Romania, then a successful login
+    # and a freshly created API key from the same address
+    victim = "user-9ZkD2xVe"
+    base = NOW - timedelta(hours=6)
+    for i in range(14):
+        docs.append(audit_doc(base + timedelta(seconds=20 * i), "login.failed", victim, ROGUE_SITE, AUDIT_PROJECTS[0], 1))
+    docs.append(audit_doc(base + timedelta(minutes=6), "login.succeeded", victim, ROGUE_SITE, AUDIT_PROJECTS[0], 1))
+    docs.append(audit_doc(base + timedelta(minutes=9), "api_key.created", victim, ROGUE_SITE, AUDIT_PROJECTS[0], 1))
+    docs.append(audit_doc(base + timedelta(minutes=14), "api_key.created", victim, ROGUE_SITE, AUDIT_PROJECTS[1], 1))
+    return docs
+
+
 # ======================================================================================
 # Anthropic API usage / cost / rate limits
 # ======================================================================================
@@ -595,12 +683,12 @@ if __name__ == "__main__":
     if args.delete_first:
         for ds in ["logs-aws_bedrock.invocation-default", "metrics-aws_bedrock.runtime-default", "metrics-aws_bedrock.guardrails-default",
                    "logs-openai.completions-default", "logs-openai.rate_limits-default",
-                   "logs-openai.images-default", "logs-openai.audio_transcriptions-default", "logs-openai.audio_speeches-default",
+                   "logs-openai.audit-default", "logs-openai.images-default", "logs-openai.audio_transcriptions-default", "logs-openai.audio_speeches-default",
                    "metrics-anthropic_metrics.usage-default", "metrics-anthropic_metrics.cost-default",
                    "metrics-anthropic_metrics.rate_limit-default"]:
             es("DELETE", f"/_data_stream/{ds}", ok=(404,))
         print("deleted existing demo data streams")
-    for name, fn in [("Bedrock", generate_bedrock), ("OpenAI", generate_openai), ("OpenAI media", generate_openai_media), ("Anthropic", generate_anthropic)]:
+    for name, fn in [("Bedrock", generate_bedrock), ("OpenAI", generate_openai), ("OpenAI media", generate_openai_media), ("OpenAI audit", generate_openai_audit), ("Anthropic", generate_anthropic)]:
         docs = fn()
         ok, bad = bulk(docs)
         print(f"{name}: {ok} indexed, {bad} failed")
