@@ -4,7 +4,7 @@
   metrics-aws_bedrock.runtime-default      CloudWatch-style runtime metrics (derived from the same requests)
   metrics-aws_bedrock.guardrails-default   guardrail metrics (derived from the same requests)
   (Bedrock Overview extras: error/throttle metrics, image-model metrics, streaming logs with first-byte vs total latency)
-  logs-openai.{completions,rate_limits}-default
+  logs-openai.{completions,rate_limits,images,audio_transcriptions,audio_speeches}-default
   metrics-anthropic_metrics.{usage,cost,rate_limit}-default
 
 usage: 02_generate_data.py [--days 6]  (max 6: Bedrock TSDB metrics accept at most 7d back) [--delete-first]
@@ -435,6 +435,60 @@ def generate_openai():
     return docs
 
 
+# --- OpenAI image / audio transcription / audio speech usage (hourly rows of the organization usage API) ---
+mrng = random.Random(4242)   # separate RNG: leaves every other number unchanged
+# (project, model, size/None, requests per hour at peak, units per request (lo, hi)), units = images | seconds | characters
+OPENAI_IMAGE_STREAMS = [("proj_aurora_marketing", "gpt-image-1", "1024x1024", 5, (1, 3)),
+                        ("proj_aurora_marketing", "gpt-image-1", "1536x1024", 3, (1, 2)),
+                        ("proj_aurora_marketing", "gpt-image-1", "1024x1536", 2, (1, 2)),
+                        ("proj_aurora_marketing", "dall-e-3", "1024x1024", 3, (1, 1)),
+                        ("proj_aurora_support", "dall-e-2", "512x512", 1, (1, 2))]
+OPENAI_TRANSCRIBE_STREAMS = [("proj_aurora_support", "whisper-1", 26, (20, 240)),
+                             ("proj_aurora_support", "gpt-4o-transcribe", 12, (15, 180)),
+                             ("proj_aurora_marketing", "gpt-4o-mini-transcribe", 4, (60, 600))]
+OPENAI_SPEECH_STREAMS = [("proj_aurora_support", "tts-1", 20, (120, 900)),
+                         ("proj_aurora_support", "gpt-4o-mini-tts", 9, (150, 1100)),
+                         ("proj_aurora_marketing", "tts-1-hd", 3, (800, 4000))]
+
+
+def openai_media_doc(dataset, obj, start, project, model, nreq, extra):
+    end = start + timedelta(hours=1)
+    row = {"object": f"organization.usage.{obj}.result", "num_model_requests": nreq, "project_id": project,
+           "user_id": "user-aurora-svc", "api_key_id": f"key_{project[-7:]}", "model": model,
+           "start_time": int(start.timestamp()), "end_time": int(end.timestamp()), **extra}
+    return (f"logs-openai.{dataset}-default", {
+        "@timestamp": iso(start), "message": json.dumps(row),
+        "data_stream": {"type": "logs", "dataset": f"openai.{dataset}", "namespace": "default"},
+        "event": {"dataset": f"openai.{dataset}"}, "tags": ["forwarded", f"openai-{dataset.replace('_', '-')}"]})
+
+
+def generate_openai_media():
+    docs = []
+    t = START.replace(minute=0)
+    while t < NOW:
+        d = diurnal(t)
+        for project, model, size, peak, (lo, hi) in OPENAI_IMAGE_STREAMS:
+            nreq = max(0, int(mrng.gauss(peak * d, (peak * d) ** 0.5)))
+            if project == "proj_aurora_marketing" and timedelta(hours=30) <= NOW - t <= timedelta(hours=34):
+                nreq *= 4                                   # campaign-launch burst of generated creative
+            if nreq:
+                imgs = sum(mrng.randint(lo, hi) for _ in range(nreq))
+                docs.append(openai_media_doc("images", "images", t, project, model, nreq,
+                                             {"images": imgs, "source": "image.generation", "size": size}))
+        for project, model, peak, (lo, hi) in OPENAI_TRANSCRIBE_STREAMS:
+            nreq = max(0, int(mrng.gauss(peak * d, (peak * d) ** 0.5)))
+            if nreq:
+                secs = sum(mrng.randint(lo, hi) for _ in range(nreq))
+                docs.append(openai_media_doc("audio_transcriptions", "audio_transcriptions", t, project, model, nreq, {"seconds": secs}))
+        for project, model, peak, (lo, hi) in OPENAI_SPEECH_STREAMS:
+            nreq = max(0, int(mrng.gauss(peak * d, (peak * d) ** 0.5)))
+            if nreq:
+                chars = sum(mrng.randint(lo, hi) for _ in range(nreq))
+                docs.append(openai_media_doc("audio_speeches", "audio_speeches", t, project, model, nreq, {"characters": chars}))
+        t += timedelta(hours=1)
+    return docs
+
+
 # ======================================================================================
 # Anthropic API usage / cost / rate limits
 # ======================================================================================
@@ -541,11 +595,12 @@ if __name__ == "__main__":
     if args.delete_first:
         for ds in ["logs-aws_bedrock.invocation-default", "metrics-aws_bedrock.runtime-default", "metrics-aws_bedrock.guardrails-default",
                    "logs-openai.completions-default", "logs-openai.rate_limits-default",
+                   "logs-openai.images-default", "logs-openai.audio_transcriptions-default", "logs-openai.audio_speeches-default",
                    "metrics-anthropic_metrics.usage-default", "metrics-anthropic_metrics.cost-default",
                    "metrics-anthropic_metrics.rate_limit-default"]:
             es("DELETE", f"/_data_stream/{ds}", ok=(404,))
         print("deleted existing demo data streams")
-    for name, fn in [("Bedrock", generate_bedrock), ("OpenAI", generate_openai), ("Anthropic", generate_anthropic)]:
+    for name, fn in [("Bedrock", generate_bedrock), ("OpenAI", generate_openai), ("OpenAI media", generate_openai_media), ("Anthropic", generate_anthropic)]:
         docs = fn()
         ok, bad = bulk(docs)
         print(f"{name}: {ok} indexed, {bad} failed")
