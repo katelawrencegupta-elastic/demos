@@ -266,6 +266,54 @@ def streaming_logs(rng_):
     return docs
 
 
+# --- Guardrails dashboard: per content source (Input / Output) and per policy type ----------------
+POLICIES = ["ContentPolicy", "SensitiveInformationPolicy", "TopicPolicy", "WordPolicy"]
+# (text units per request evaluated, Output-side intervention rate) per policy; output text is longer than input
+POLICY_PROFILE = {"ContentPolicy": (3, 0.010), "SensitiveInformationPolicy": (3, 0.006),
+                  "TopicPolicy": (2, 0.004), "WordPolicy": (1, 0.002)}
+
+
+def guardrail_source_docs(b, rs, agent):
+    """The dashboard splits guardrail metrics by guardrail_content_source (Input / Output), with and without
+    guardrail_policy_type. These docs deliberately carry no guardrail_arn, so the per-guardrail panels (which
+    filter on guardrail_arn) are not double-counted."""
+    docs = []
+    b_ = {"guardrail_version": "1", "operation": "ApplyGuardrail"}
+    in_interv = {"ContentPolicy": sum(1 for r in rs if r["kind"] == "attack" and r["intervened"]),
+                 "SensitiveInformationPolicy": sum(1 for r in rs if r["kind"] == "pii" and r["intervened"]),
+                 "TopicPolicy": sum(1 for r in rs if r["kind"] == "denied" and r["intervened"]),
+                 "WordPolicy": 1 if srng.random() < 0.04 * len(rs) else 0}
+    n_in = len(rs)
+    n_out = n_in - sum(in_interv.values())     # blocked prompts never reach the model, so nothing to scan on output
+    # Output-side interventions only come from the enforcing guardrail (the detect-only HR pilot never blocks)
+    n_out_enf = sum(1 for r in rs if r["gid"] != "gr-hr-pilot" and not r["intervened"])
+    out_interv = {}
+    for pol, (_, rate) in POLICY_PROFILE.items():
+        mean = n_out_enf * rate
+        out_interv[pol] = max(0, int(round(srng.gauss(mean, mean ** 0.5)))) if mean > 0.5 else int(srng.random() < mean)
+    for src, n, interv, ulo, lat in (("Input", n_in, in_interv, 1.0, (90, 260)), ("Output", n_out, out_interv, 1.6, (110, 320))):
+        if n <= 0:
+            continue
+        units = {pol: int(n * POLICY_PROFILE[pol][0] * ulo * srng.uniform(0.85, 1.15)) for pol in POLICIES}
+        # source-level doc (no policy type): invocations, text units, intervened, latency
+        s = cw_envelope(b, "aws_bedrock.guardrails", "AWS/Bedrock/Guardrails")
+        s["agent"] = agent
+        s["aws_bedrock"] = {"guardrails": {**b_, "guardrail_content_source": src, "invocations": n,
+                                           "text_unit_count": max(units.values()),
+                                           "invocations_intervened": min(n, sum(interv.values())),
+                                           "invocation_latency": srng.randint(*lat)}}
+        docs.append(("metrics-aws_bedrock.guardrails-default", s))
+        for pol in POLICIES:
+            p = cw_envelope(b, "aws_bedrock.guardrails", "AWS/Bedrock/Guardrails")
+            p["agent"] = agent
+            m = {**b_, "guardrail_content_source": src, "guardrail_policy_type": pol, "text_unit_count": units[pol]}
+            if src == "Output" and interv[pol]:
+                m["invocations_intervened"] = interv[pol]          # Input-side ones already come from the main loop
+            p["aws_bedrock"] = {"guardrails": m}
+            docs.append(("metrics-aws_bedrock.guardrails-default", p))
+    return docs
+
+
 def generate_bedrock():
     reqs = []
     t = START
@@ -311,9 +359,14 @@ def generate_bedrock():
             if n:
                 p = cw_envelope(b, "aws_bedrock.guardrails", "AWS/Bedrock/Guardrails")
                 p["agent"] = agent
-                p["aws_bedrock"] = {"guardrails": {**base, "guardrail_policy_type": policy, "guardrail_content_source": "INPUT",
+                p["aws_bedrock"] = {"guardrails": {**base, "guardrail_policy_type": policy, "guardrail_content_source": "Input",
                                                    "invocations_intervened": n}}
                 docs.append(("metrics-aws_bedrock.guardrails-default", p))
+    by_bucket = {}
+    for r in reqs:
+        by_bucket.setdefault(b5(r["t"]), []).append(r)
+    for b, rs in sorted(by_bucket.items()):
+        docs += guardrail_source_docs(b, rs, agent)
     return docs
 
 
