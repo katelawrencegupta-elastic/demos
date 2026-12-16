@@ -1,0 +1,5 @@
+# Only the live app (app/) needs these; the setup/generator scripts are stdlib-only.
+opentelemetry-api>=1.27
+opentelemetry-sdk>=1.27
+opentelemetry-exporter-otlp-proto-http>=1.27
+anthropic>=0.40        # optional: only for LLM_BACKEND=anthropic

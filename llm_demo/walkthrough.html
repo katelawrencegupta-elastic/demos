@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM observability demo walkthrough</title>
+<meta name="claude:search" content="A step-by-step presenter's walkthrough of an Elastic LLM observability demo for a fictional outdoor retailer. It covers setup commands, a 20 minute demo script in five parts, copyable ES|QL queries, talk tracks and caveats. Styled as a technical runbook with a sticky step menu. Also known as a demo runbook or demo script.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Source+Sans+3:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* layout idea: sticky step rail on the left, one wide reading column, code blocks as the visual rhythm */
+  --paper: #f3f6f8;
+  --card: #ffffff;
+  --ink: #12212f;
+  --muted: #55677a;
+  --line: #d6dee5;
+  --accent: #00716c;
+  --accent-soft: #dcf0ee;
+  --warn: #b45309;
+  --warn-soft: #fbeedb;
+  --bad: #b3261e;
+  --code-bg: #0f1c28;
+  --code-ink: #d7e3ee;
+  --code-dim: #7f95a8;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0d1722; --card: #142231; --ink: #e4edf5; --muted: #93a7ba; --line: #263a4d;
+    --accent: #3cc4bb; --accent-soft: #123a3b; --warn: #f0a050; --warn-soft: #3a2a14; --bad: #ff8a80;
+    --code-bg: #0a121a; --code-ink: #d7e3ee; --code-dim: #6f879b; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0d1722; --card: #142231; --ink: #e4edf5; --muted: #93a7ba; --line: #263a4d;
+  --accent: #3cc4bb; --accent-soft: #123a3b; --warn: #f0a050; --warn-soft: #3a2a14; --bad: #ff8a80;
+  --code-bg: #0a121a; --code-ink: #d7e3ee; --code-dim: #6f879b; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 var(--body); }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+.shell { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 40px; max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+
+/* ---------- rail ---------- */
+.rail { position: sticky; top: 0; align-self: start; height: 100vh; padding: 32px 0; overflow-y: auto; }
+.rail .brand { font: 700 15px/1.2 var(--display); letter-spacing: .01em; margin: 0 0 4px; }
+.rail .sub { color: var(--muted); font-size: 14px; margin: 0 0 22px; }
+.rail ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.rail a { display: grid; grid-template-columns: 26px 1fr; gap: 6px; align-items: baseline; text-decoration: none; color: var(--muted);
+  padding: 7px 10px; border-radius: 8px; font-size: 15px; border-left: 3px solid transparent; }
+.rail a:hover { background: var(--card); color: var(--ink); }
+.rail a.on { background: var(--card); color: var(--ink); border-left-color: var(--accent); font-weight: 600; }
+.rail .n { font: 500 12px var(--mono); color: var(--accent); }
+.rail .min { display: block; font: 400 12px var(--mono); color: var(--muted); }
+
+/* ---------- main ---------- */
+main { padding: 36px 0 80px; min-width: 0; }
+h1 { font: 700 clamp(32px, 5vw, 46px)/1.05 var(--display); letter-spacing: -.02em; margin: 0 0 14px; text-wrap: balance; }
+h2 { font: 700 27px/1.15 var(--display); letter-spacing: -.01em; margin: 0 0 6px; text-wrap: balance; }
+h3 { font: 600 14px/1.2 var(--body); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 26px 0 8px; }
+p { margin: 0 0 12px; max-width: 68ch; }
+.lede { font-size: 20px; color: var(--muted); max-width: 62ch; margin-bottom: 24px; }
+section { padding: 40px 0 6px; border-top: 1px solid var(--line); margin-top: 36px; }
+section:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+.kicker { font: 500 13px var(--mono); color: var(--accent); margin: 0 0 8px; display: flex; gap: 10px; flex-wrap: wrap; }
+.kicker span + span::before { content: "·"; margin-right: 10px; color: var(--muted); }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.say { border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 0 10px 10px 0; padding: 12px 16px; margin: 10px 0 14px; max-width: 70ch; }
+.say b { display: block; font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin-bottom: 3px; }
+.note { border-left: 4px solid var(--warn); background: var(--warn-soft); border-radius: 0 10px 10px 0; padding: 12px 16px; margin: 10px 0 14px; max-width: 70ch; }
+.note b { display: block; font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--warn); margin-bottom: 3px; }
+ul.tight { margin: 0 0 12px; padding-left: 20px; max-width: 68ch; } ul.tight li { margin-bottom: 5px; }
+
+/* ---------- the five questions table ---------- */
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+table { border-collapse: collapse; width: 100%; font-size: 15px; min-width: 640px; }
+th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+.pill { display: inline-block; font: 500 12px var(--mono); padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+.pill.real { background: var(--accent-soft); color: var(--accent); }
+.pill.syn { background: var(--warn-soft); color: var(--warn); }
+
+/* ---------- architecture ---------- */
+.arch { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; overflow-x: auto; }
+.arch svg { display: block; min-width: 760px; width: 100%; height: auto; }
+.arch text { font-family: var(--body); fill: var(--ink); }
+.arch .t { font-size: 13px; } .arch .s { font-size: 11px; fill: var(--muted); font-family: var(--mono); }
+.arch .h { font: 600 11px var(--mono); fill: var(--muted); letter-spacing: .08em; }
+.arch .box { fill: var(--paper); stroke: var(--line); stroke-width: 1.2; }
+.arch .boxA { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+.arch .boxW { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 1.2; }
+.arch .ln { stroke: var(--muted); stroke-width: 1.3; fill: none; marker-end: url(#ah); }
+
+/* ---------- code ---------- */
+.code { position: relative; background: var(--code-bg); border-radius: 10px; margin: 8px 0 14px; max-width: 100%; }
+.code .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 8px 7px 14px; border-bottom: 1px solid #ffffff14; }
+.code .lbl { font: 500 12px var(--mono); color: var(--code-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.code button { font: 500 12px var(--mono); background: #ffffff14; color: var(--code-ink); border: 1px solid #ffffff22; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+.code button:hover { background: #ffffff26; }
+.code pre { margin: 0; padding: 12px 14px 14px; overflow-x: auto; font: 400 13px/1.6 var(--mono); color: var(--code-ink); tab-size: 2; }
+.code .c { color: var(--code-dim); } .code .k { color: #7fd4cc; }
+code.i { font: 500 .88em var(--mono); background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 5px; }
+
+/* ---------- step layout ---------- */
+.stepgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.shows { display: grid; gap: 8px; margin: 0 0 6px; padding: 0; list-style: none; max-width: 72ch; counter-reset: s; }
+.shows li { counter-increment: s; display: grid; grid-template-columns: 26px 1fr; gap: 10px; }
+.shows li::before { content: counter(s); font: 600 12px var(--mono); color: var(--accent); background: var(--accent-soft); border-radius: 50%; width: 24px; height: 24px; display: grid; place-items: center; margin-top: 2px; }
+.expect { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+.chip { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 11px; font-size: 14px; }
+.chip b { font-family: var(--mono); font-weight: 500; color: var(--accent); }
+
+.check { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.check li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; }
+.check input { width: 18px; height: 18px; margin-top: 4px; accent-color: var(--accent); }
+
+footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); margin-top: 48px; padding-top: 18px; }
+
+@media (max-width: 860px) {
+  .shell { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .rail { position: static; height: auto; padding: 20px 0 0; }
+  .rail ol { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .grid2 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<div class="shell">
+
+<nav class="rail" aria-label="Walkthrough steps">
+  <p class="brand">LLM observability demo</p>
+  <p class="sub">Aurora Outfitters · about 20 min</p>
+  <ol id="nav">
+    <li><a href="#story"><span class="n">00</span><span>The story <span class="min">2 min</span></span></a></li>
+    <li><a href="#setup"><span class="n">01</span><span>Before you present <span class="min">setup</span></span></a></li>
+    <li><a href="#overview"><span class="n">02</span><span>Platform dashboards <span class="min">3 min</span></span></a></li>
+    <li><a href="#cost"><span class="n">03</span><span>Cost and rate limits <span class="min">3 min</span></span></a></li>
+    <li><a href="#tracing"><span class="n">04</span><span>One bad request <span class="min">5 min</span></span></a></li>
+    <li><a href="#agent"><span class="n">05</span><span>Agent audit trail <span class="min">5 min</span></span></a></li>
+    <li><a href="#guardrails"><span class="n">06</span><span>Guardrails <span class="min">3 min</span></span></a></li>
+    <li><a href="#faq"><span class="n">07</span><span>If asked <span class="min">caveats</span></span></a></li>
+  </ol>
+</nav>
+
+<main>
+<header>
+  <p class="kicker"><span>Elastic Serverless 9.7</span><span>Observability</span><span>Agent Builder</span></p>
+  <h1>Can we see what our LLMs are doing, costing and getting wrong?</h1>
+  <p class="lede">A 20-minute demo for a fictional outdoor retailer, Aurora Outfitters. One platform team asks five questions about LLM usage, and each question lands on a different part of Elastic.</p>
+</header>
+
+<section id="story">
+  <p class="kicker"><span>00</span><span>The story</span></p>
+  <h2>Five questions, five places to look</h2>
+  <p>Aurora runs a customer-support assistant on Amazon Bedrock and Anthropic, a marketing team on OpenAI, and an AI agent for internal operations. The platform and compliance teams need answers, not logs.</p>
+  <div class="tablewrap" role="region" aria-label="The five questions" tabindex="0">
+  <table>
+    <thead><tr><th>#</th><th>Question</th><th>Where it lives in Elastic</th><th>Data</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Is the LLM platform healthy, and what is it costing?</td><td>Prebuilt dashboards from the Bedrock, OpenAI and Anthropic integrations</td><td><span class="pill syn">synthetic</span></td></tr>
+      <tr><td>2</td><td>Why was this one request slow, expensive or failing?</td><td>OpenTelemetry traces in <code class="i">traces-generic.otel-*</code></td><td><span class="pill real">real app</span></td></tr>
+      <tr><td>3</td><td>How did the agent reach that answer?</td><td>Agent Builder auto-tracing in <code class="i">traces-agent_builder.otel-*</code></td><td><span class="pill real">real agent</span></td></tr>
+      <tr><td>4</td><td>Will we be throttled, or blow the budget?</td><td>Alert rules: OpenAI at 80% of its token limit, Anthropic at 80% of budget</td><td><span class="pill real">real rules</span></td></tr>
+      <tr><td>5</td><td>Did the guardrails block the bad request?</td><td>Bedrock Guardrails dashboard and two compliance rules</td><td><span class="pill syn">synthetic</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>How the pieces connect</h3>
+  <div class="arch">
+  <svg viewBox="0 0 860 300" role="img" aria-label="Data flows from Bedrock, OpenAI, Anthropic, the support app and Agent Builder into one Elastic project, then to dashboards, ES|QL, alerts and the Ops Analyst agent.">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--muted)"/></marker></defs>
+    <text class="h" x="10" y="20">SOURCES</text>
+    <text class="h" x="330" y="20">ONE ELASTIC PROJECT</text>
+    <text class="h" x="650" y="20">WHAT YOU SHOW</text>
+
+    <rect class="boxW" x="10" y="32" width="230" height="46" rx="8"/><text class="t" x="24" y="52">Amazon Bedrock</text><text class="s" x="24" y="68">invocation logs + guardrail metrics</text>
+    <rect class="boxW" x="10" y="86" width="230" height="46" rx="8"/><text class="t" x="24" y="106">OpenAI</text><text class="s" x="24" y="122">usage + rate limits</text>
+    <rect class="boxW" x="10" y="140" width="230" height="46" rx="8"/><text class="t" x="24" y="160">Anthropic API</text><text class="s" x="24" y="176">usage + cost + rate limits</text>
+    <rect class="boxA" x="10" y="194" width="230" height="46" rx="8"/><text class="t" x="24" y="214">Support assistant (live app)</text><text class="s" x="24" y="230">OpenTelemetry → OTLP</text>
+    <rect class="boxA" x="10" y="248" width="230" height="46" rx="8"/><text class="t" x="24" y="268">Agent Builder agent</text><text class="s" x="24" y="284">auto-traced, no setup</text>
+
+    <rect class="box" x="330" y="32" width="230" height="262" rx="10"/>
+    <text class="t" x="345" y="56" style="font-weight:600">Integration data streams</text>
+    <text class="s" x="345" y="74">logs-aws_bedrock.invocation</text><text class="s" x="345" y="90">metrics-aws_bedrock.guardrails</text>
+    <text class="s" x="345" y="106">logs-openai.completions</text><text class="s" x="345" y="122">metrics-anthropic_metrics.cost</text>
+    <text class="t" x="345" y="156" style="font-weight:600">Trace and log streams</text>
+    <text class="s" x="345" y="174">traces-generic.otel-*</text><text class="s" x="345" y="190">traces-agent_builder.otel-*</text><text class="s" x="345" y="206">logs-agent_builder.otel-*</text>
+    <text class="t" x="345" y="240" style="font-weight:600">Alert rules (every 1 min)</text>
+    <text class="s" x="345" y="258">4 rules, ES|QL based</text>
+
+    <rect class="boxA" x="650" y="32" width="200" height="46" rx="8"/><text class="t" x="664" y="52">Prebuilt dashboards</text><text class="s" x="664" y="68">6, from the integrations</text>
+    <rect class="boxA" x="650" y="86" width="200" height="46" rx="8"/><text class="t" x="664" y="106">Traces and ES|QL</text><text class="s" x="664" y="122">per-request drill-down</text>
+    <rect class="boxA" x="650" y="140" width="200" height="46" rx="8"/><text class="t" x="664" y="160">Alerts</text><text class="s" x="664" y="176">rate limit, budget, guardrails</text>
+    <rect class="boxA" x="650" y="194" width="200" height="46" rx="8"/><text class="t" x="664" y="214">LLM Ops Analyst agent</text><text class="s" x="664" y="230">4 ES|QL tools</text>
+
+    <path class="ln" d="M240 55 H330"/><path class="ln" d="M240 109 H330"/><path class="ln" d="M240 163 H330"/><path class="ln" d="M240 217 H330"/><path class="ln" d="M240 271 H330"/>
+    <path class="ln" d="M560 55 H650"/><path class="ln" d="M560 109 H650"/><path class="ln" d="M560 163 H650"/><path class="ln" d="M560 217 H650"/>
+  </svg>
+  </div>
+  <p style="font-size:14px;color:var(--muted);margin-top:8px">Amber boxes are synthetic data written into the real integration data streams. Teal boxes are real.</p>
+</section>
+
+<section id="setup">
+  <p class="kicker"><span>01</span><span>Before you present</span><span>about 5 min</span></p>
+  <h2>Set up the project</h2>
+  <p>Put <code class="i">ELASTIC_URL</code> and <code class="i">ELASTIC_API_KEY</code> in <code class="i">.env</code>. The Kibana and OTLP addresses are derived from the Elasticsearch URL.</p>
+
+  <div class="code"><div class="bar"><span class="lbl">terminal · llm_demo/</span><button type="button" data-copy>Copy</button></div><pre>python3 01_install_integrations.py        <span class="c"># Bedrock, OpenAI, Anthropic: dashboards, mappings, pipelines, rule templates</span>
+python3 02_generate_data.py --delete-first <span class="c"># 6 days of data ending now</span>
+python3 03_rules.py                       <span class="c"># 4 alert rules, 1 minute schedule</span>
+python3 04_agent_builder.py               <span class="c"># LLM Ops Analyst agent + 4 ES|QL tools</span>
+
+python3 -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt
+.venv/bin/python app/support_assistant.py --n 40   <span class="c"># live traces, about 2 min, real Claude calls</span></pre></div>
+
+  <div class="note"><b>Refresh before every showing</b>Re-run <code class="i">02_generate_data.py --delete-first</code> shortly before you present. The backfill ends at "now", and the OpenAI alert only looks at the last 15 minutes.</div>
+
+  <h3>Presenter checklist</h3>
+  <ul class="check">
+    <li><input type="checkbox" id="c1"><label for="c1">Data loaded in the last hour, and the live app has run at least once.</label></li>
+    <li><input type="checkbox" id="c2"><label for="c2">Open Kibana tabs: Dashboards, Discover (ES|QL), Alerts, Agent Builder.</label></li>
+    <li><input type="checkbox" id="c3"><label for="c3">Alerts page shows no active OpenAI or Anthropic alert. The guardrail "detected but not blocked" rule is meant to be active.</label></li>
+    <li><input type="checkbox" id="c4"><label for="c4">A terminal is ready in <code class="i">llm_demo/</code> for the two trigger commands.</label></li>
+    <li><input type="checkbox" id="c5"><label for="c5">Open each of the six dashboards once. They were checked against the data, but not panel by panel.</label></li>
+  </ul>
+</section>
+
+<section id="overview">
+  <p class="kicker"><span>02</span><span>Platform dashboards</span><span>3 min</span></p>
+  <h2>Everything arrives with no code changes</h2>
+  <p>Start with the output of the integrations. Nothing here needed instrumentation.</p>
+  <h3>Show</h3>
+  <ol class="shows">
+    <li><span><b>[Amazon Bedrock] Overview.</b> Invocations, tokens and latency by model. Also error rate by type, throttles by model (a Sonnet burst about a day ago), generated images, and first-byte against total response time (Sonnet slows for about 2 hours yesterday).</span></li>
+    <li><span><b>[Metrics OpenAI] OpenAI Usage Overview.</b> Requests and tokens by project and model.</span></li>
+    <li><span><b>[Anthropic] Usage &amp; Rate Limit Monitor.</b> Tokens by workspace and model, with rate-limit configuration.</span></li>
+    <li><span><b>[Anthropic] Cost.</b> Spend by workspace, model and inference geography (<code class="i">us</code> or <code class="i">global</code>), plus invoice reconciliation.</span></li>
+  </ol>
+  <div class="say"><b>Say</b>These dashboards ship with the integrations. A team turning on Bedrock, OpenAI or Anthropic logging gets prompts, tokens, latency and cost views on day one.</div>
+  <div class="expect">
+    <span class="chip"><b>2</b> Bedrock models</span><span class="chip"><b>3</b> Anthropic workspaces</span><span class="chip"><b>3</b> OpenAI project/model pairs</span><span class="chip"><b>~3,100</b> Bedrock requests in 6 days</span>
+  </div>
+</section>
+
+<section id="cost">
+  <p class="kicker"><span>03</span><span>Cost and rate limits</span><span>3 min</span></p>
+  <h2>Warn before the bill or the 429 arrives</h2>
+  <h3>Show</h3>
+  <ol class="shows">
+    <li><span><b>[Anthropic] Cost &amp; Billing.</b> Spend by workspace and model. Month-to-date is about $445 of a $1,000 budget, mostly the production support workspace.</span></li>
+    <li><span><b>Alerts page.</b> Two quiet rules wait: OpenAI headroom (80% of tokens per minute) and Anthropic spend (80% of budget, $800).</span></li>
+    <li><span><b>Fire both incidents</b> from the terminal, then refresh Alerts.</span></li>
+  </ol>
+  <div class="code"><div class="bar"><span class="lbl">terminal · trigger the incidents</span><button type="button" data-copy>Copy</button></div><pre>python3 05_trigger.py openai-spike     <span class="c"># marketing gpt-4o jumps to ~92% of its 400,000 tokens/min limit</span>
+python3 05_trigger.py anthropic-cost   <span class="c"># +$400 runaway Opus job in staging, month-to-date passes $800</span></pre></div>
+  <div class="expect"><span class="chip"><b>1–2 min</b> until both alerts fire</span><span class="chip"><b>15 min</b> until the OpenAI alert clears itself</span></div>
+  <div class="say"><b>Say</b>The OpenAI rule uses the same ES|QL a customer would get from the integration. It compares peak per-minute tokens with the limit, so the team hears about it before the first throttled request.</div>
+  <div class="note"><b>Resetting</b>The Anthropic spend stays over budget until you re-run <code class="i">02_generate_data.py --delete-first</code>.</div>
+</section>
+
+<section id="tracing">
+  <p class="kicker"><span>04</span><span>One bad request</span><span>5 min</span></p>
+  <h2>From a dashboard spike to the request that caused it</h2>
+  <p>The support assistant is a real app. It calls Claude through the project's managed connector and exports OpenTelemetry traces. Every request is one trace with a tool call and a model call.</p>
+  <h3>Show</h3>
+  <ol class="shows">
+    <li><span>Open Discover on <code class="i">traces-generic.otel-*</code>, filtered to service <code class="i">aurora-support-assistant</code>.</span></li>
+    <li><span>Run the first query below to find the slowest model calls. Pick one that used <code class="i">claude-sonnet-4-5</code> (about 5,000 input tokens).</span></li>
+    <li><span>Open its trace: <code class="i">handle_support_request</code> → <code class="i">execute_tool lookup_order</code> → <code class="i">chat claude-sonnet-4-5</code>. Point at model, tokens, finish reason, prompt and response.</span></li>
+    <li><span>Run the third query to show errors by type: order-database timeouts and simulated 429s from the model.</span></li>
+  </ol>
+  <div class="code"><div class="bar"><span class="lbl">ES|QL · slowest model calls</span><button type="button" data-copy>Copy</button></div><pre><span class="k">FROM</span> traces-generic.otel-*
+| <span class="k">WHERE</span> resource.attributes.service.name == "aurora-support-assistant" AND attributes.gen_ai.operation.name == "chat"
+| <span class="k">EVAL</span> duration_ms = ROUND(duration / 1000000.0), tokens = attributes.gen_ai.usage.input_tokens + attributes.gen_ai.usage.output_tokens
+| <span class="k">KEEP</span> @timestamp, trace_id, name, duration_ms, tokens, attributes.gen_ai.usage.input_tokens, attributes.gen_ai.usage.output_tokens, status.code
+| <span class="k">SORT</span> duration_ms DESC
+| <span class="k">LIMIT</span> 10</pre></div>
+  <div class="code"><div class="bar"><span class="lbl">ES|QL · tokens, latency and errors per model</span><button type="button" data-copy>Copy</button></div><pre><span class="k">FROM</span> traces-generic.otel-*
+| <span class="k">WHERE</span> resource.attributes.service.name == "aurora-support-assistant" AND attributes.gen_ai.operation.name == "chat"
+| <span class="k">STATS</span> requests = COUNT(*), errors = COUNT(CASE(status.code == "Error", 1, null)),
+        input_tokens = SUM(attributes.gen_ai.usage.input_tokens), output_tokens = SUM(attributes.gen_ai.usage.output_tokens),
+        p95_ms = ROUND(PERCENTILE(duration, 95) / 1000000.0)
+    <span class="k">BY</span> model = attributes.gen_ai.request.model</pre></div>
+  <div class="code"><div class="bar"><span class="lbl">ES|QL · why requests failed</span><button type="button" data-copy>Copy</button></div><pre><span class="k">FROM</span> traces-generic.otel-*
+| <span class="k">WHERE</span> resource.attributes.service.name == "aurora-support-assistant" AND status.code == "Error"
+| <span class="k">STATS</span> failures = COUNT(*) <span class="k">BY</span> span = name, error_type = attributes.error.type
+| <span class="k">SORT</span> failures DESC</pre></div>
+  <div class="say"><b>Say</b>The cost per request is in the trace, next to the tool call that timed out. You can tell the difference between a slow model, a long prompt and a failing dependency without leaving the page.</div>
+  <div class="note"><b>Need more traces?</b>Run <code class="i">.venv/bin/python app/support_assistant.py --scenario slow --n 5</code> or <code class="i">--scenario error</code> live. Use <code class="i">--backend mock</code> for a dry run with no model calls.</div>
+</section>
+
+<section id="agent">
+  <p class="kicker"><span>05</span><span>Agent audit trail</span><span>5 min</span></p>
+  <h2>Ask an agent a question, then audit the answer</h2>
+  <p>Since Elastic 9.5, every Agent Builder run is traced as OpenTelemetry spans with no collector or setup. You will ask a question and then query the trace of that very run.</p>
+  <h3>Show</h3>
+  <ol class="shows">
+    <li><span>Open Agent Builder and choose <b>LLM Ops Analyst</b>.</span></li>
+    <li><span>Ask the question below. The agent picks two of its tools and answers with tables.</span></li>
+    <li><span>Switch to Discover and run the audit query. Your run is a row: spans, model calls, tool calls, failures and tokens.</span></li>
+    <li><span>Copy its conversation id into the drill-down query to replay the run step by step.</span></li>
+  </ol>
+  <div class="code"><div class="bar"><span class="lbl">ask the agent</span><button type="button" data-copy>Copy</button></div><pre>Are any of our guardrails letting violations through, and how is our Anthropic spend tracking against budget this month?</pre></div>
+  <div class="code"><div class="bar"><span class="lbl">ES|QL · one row per agent run</span><button type="button" data-copy>Copy</button></div><pre><span class="k">FROM</span> traces-agent_builder.otel-*
+| <span class="k">WHERE</span> @timestamp &gt;= NOW() - 24 hours AND attributes.gen_ai.conversation.id IS NOT NULL
+| <span class="k">EVAL</span> is_llm = CASE(attributes.gen_ai.operation.name == "chat", 1, 0),
+       is_tool = CASE(attributes.gen_ai.operation.name == "execute_tool", 1, 0),
+       failed = CASE(status.code == "Error", 1, 0)
+| <span class="k">STATS</span> spans = COUNT(*), model_calls = SUM(is_llm), tool_calls = SUM(is_tool), failed_spans = SUM(failed),
+        input_tokens = SUM(attributes.gen_ai.usage.input_tokens), output_tokens = SUM(attributes.gen_ai.usage.output_tokens),
+        started = MIN(@timestamp) <span class="k">BY</span> conversation = attributes.gen_ai.conversation.id
+| <span class="k">SORT</span> input_tokens DESC | <span class="k">LIMIT</span> 20</pre></div>
+  <div class="code"><div class="bar"><span class="lbl">ES|QL · replay one run (paste the conversation id)</span><button type="button" data-copy>Copy</button></div><pre><span class="k">FROM</span> traces-agent_builder.otel-*
+| <span class="k">WHERE</span> attributes.gen_ai.conversation.id == "&lt;conversation id&gt;"
+| <span class="k">EVAL</span> duration_ms = ROUND(duration / 1000000.0)
+| <span class="k">KEEP</span> @timestamp, name, duration_ms, attributes.gen_ai.tool.name, attributes.gen_ai.request.model, attributes.gen_ai.usage.input_tokens, status.code
+| <span class="k">SORT</span> @timestamp ASC</pre></div>
+  <div class="code"><div class="bar"><span class="lbl">ES|QL · which tools fail, and how often</span><button type="button" data-copy>Copy</button></div><pre><span class="k">FROM</span> traces-agent_builder.otel-*
+| <span class="k">WHERE</span> attributes.gen_ai.operation.name == "execute_tool"
+| <span class="k">STATS</span> calls = COUNT(*), failures = COUNT(CASE(status.code == "Error", 1, null)), avg_ms = ROUND(AVG(duration) / 1000000.0)
+    <span class="k">BY</span> tool = attributes.gen_ai.tool.name
+| <span class="k">SORT</span> calls DESC</pre></div>
+  <div class="say"><b>Say</b>When an agent recommends something, you can show which tools it called, which failed, which models it used and how many tokens it spent. That is the audit trail a compliance team asks for.</div>
+  <div class="code"><div class="bar"><span class="lbl">terminal · the whole section in one command</span><button type="button" data-copy>Copy</button></div><pre>python3 06_audit_agent.py   <span class="c"># asks the question, then prints the run table and the replay of your run</span></pre></div>
+  <div class="note"><b>Two cautions</b>The audit queries cover every Agent Builder run in this project, including other demos, so look for the newest row. This demo does not show whose privileges a run used. Check that live in Kibana before you claim it.</div>
+</section>
+
+<section id="guardrails">
+  <p class="kicker"><span>06</span><span>Guardrails</span><span>3 min</span></p>
+  <h2>Blocking is not the same as detecting</h2>
+  <p>Aurora has two Bedrock guardrails. One enforces. One was set to detect-only for an HR pilot, so it sees violations and lets them through.</p>
+  <div class="grid2">
+    <div class="card"><b><code class="i">gr-support-prod</code></b><p style="margin:8px 0 0">Enforcing. Actions are <b>BLOCKED</b> or <b>ANONYMIZED</b>. Used by the support assistant and the returns bot.</p></div>
+    <div class="card"><b><code class="i">gr-hr-pilot</code></b><p style="margin:8px 0 0">Detect-only. Action is <b>NONE</b>: card numbers and SSNs are flagged, then answered anyway. This is the compliance gap.</p></div>
+  </div>
+  <h3>Show</h3>
+  <ol class="shows">
+    <li><span><b>[Amazon Bedrock] Guardrails.</b> Invocations against interventions, by guardrail and policy type. The Input and Output panels split interventions, text units and invocations by content source, so output-side blocks (content, sensitive info, topic, word policies) show up too.</span></li>
+    <li><span>Ask the agent: <i>"Which guardrails detected violations without blocking them?"</i> It names <code class="i">gr-hr-pilot</code> and its policy.</span></li>
+    <li><span>Show the active alert <b>Guardrail detected a violation but did not block it</b>.</span></li>
+    <li><span>Fire a prompt-injection burst and watch the second rule trigger.</span></li>
+  </ol>
+  <div class="code"><div class="bar"><span class="lbl">terminal · prompt-injection burst</span><button type="button" data-copy>Copy</button></div><pre>python3 05_trigger.py injection   <span class="c"># 16 blocked prompt-injection attempts in the last 5 minutes</span></pre></div>
+  <div class="code"><div class="bar"><span class="lbl">ES|QL · guardrail outcomes, last 24 hours</span><button type="button" data-copy>Copy</button></div><pre><span class="k">FROM</span> logs-aws_bedrock.invocation-*
+| <span class="k">WHERE</span> @timestamp &gt;= NOW() - 24 hours AND gen_ai.policy.action IS NOT NULL
+| <span class="k">MV_EXPAND</span> gen_ai.guardrail_id
+| <span class="k">STATS</span> events = COUNT(*), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp)
+    <span class="k">BY</span> guardrail = gen_ai.guardrail_id, policy = gen_ai.policy.name, action = gen_ai.policy.action
+| <span class="k">SORT</span> events DESC</pre></div>
+  <div class="say"><b>Say</b>Dashboards tell you guardrails exist. This shows whether they worked: which one intervened, and which one saw a Social Security number and let it through.</div>
+  <p><b>Wrap up (1 min).</b> One place for platform metrics, request traces, agent audit trails, cost and rate-limit alerts, and guardrail compliance. Integrations need no code changes, and custom apps use standard OpenTelemetry.</p>
+</section>
+
+<section id="faq">
+  <p class="kicker"><span>07</span><span>If asked</span></p>
+  <h2>Caveats and likely questions</h2>
+  <div class="grid2">
+    <div class="card"><b>Is the data real?</b><p style="margin:8px 0 0">The Bedrock, OpenAI and Anthropic data is generated, because the integrations need real cloud accounts. It is written as raw provider logs and runs through the integrations' own ingest pipelines, so fields, dashboards and packaged alert rules behave as they would for a customer. The support app and the agent are real.</p></div>
+    <div class="card"><b>Why only 6 days of data?</b><p style="margin:8px 0 0">Bedrock's metric streams are time-series streams that accept at most 7 days back. The Anthropic month-to-date figure therefore covers only those days.</p></div>
+    <div class="card"><b>Which model does the app call?</b><p style="margin:8px 0 0">Claude Haiku 4.5 and Sonnet 4.5 through the project's Elastic-managed connector, so no separate API key is needed. With <code class="i">ANTHROPIC_API_KEY</code> set, use <code class="i">--backend anthropic</code>.</p></div>
+    <div class="card"><b>Can I change the numbers?</b><p style="margin:8px 0 0">Models, limits, workspaces and the budget live in <code class="i">scenario.py</code>. The OpenAI 80% threshold is in the rule's ES|QL; the budget alert is set in <code class="i">03_rules.py</code>.</p></div>
+  </div>
+  <h3>Files</h3>
+  <div class="tablewrap"><table style="min-width:520px">
+    <tbody>
+      <tr><td><code class="i">01_install_integrations.py</code></td><td>Installs the three integrations' assets</td></tr>
+      <tr><td><code class="i">02_generate_data.py</code></td><td>Synthetic backfill; Bedrock metrics derive from the same requests as the logs. Also feeds the extra dashboard panels: errors, throttles, images, streaming response times, guardrail input/output, Anthropic cost by model and geography</td></tr>
+      <tr><td><code class="i">03_rules.py</code></td><td>Four alert rules</td></tr>
+      <tr><td><code class="i">04_agent_builder.py</code></td><td>The agent and its four ES|QL tools</td></tr>
+      <tr><td><code class="i">05_trigger.py</code></td><td>Live incidents: <code class="i">openai-spike</code>, <code class="i">anthropic-cost</code>, <code class="i">injection</code></td></tr>
+      <tr><td><code class="i">06_audit_agent.py</code></td><td>Section 5 as a script: asks the agent, then audits and replays that run</td></tr>
+      <tr><td><code class="i">app/support_assistant.py</code></td><td>The instrumented support assistant</td></tr>
+      <tr><td><code class="i">queries/</code></td><td>The ES|QL shown on screen</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<footer>Aurora Outfitters is a fictional company. All Bedrock, OpenAI and Anthropic figures are generated demo data.</footer>
+</main>
+</div>
+
+<script>
+(function () {
+  // copy buttons
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var pre = btn.closest('.code').querySelector('pre');
+      var text = pre.innerText.replace(/ /g, ' ');
+      function done(ok) { var o = btn.textContent; btn.textContent = ok ? 'Copied' : 'Select and copy'; setTimeout(function () { btn.textContent = 'Copy'; }, 1400); }
+      try { navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+    });
+  });
+  // highlight current step in the rail
+  var links = Array.prototype.slice.call(document.querySelectorAll('#nav a'));
+  var map = {}; links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  function setOn(id) { links.forEach(function (a) { a.classList.remove('on'); a.removeAttribute('aria-current'); }); if (map[id]) { map[id].classList.add('on'); map[id].setAttribute('aria-current', 'true'); } }
+  setOn('story');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) setOn(e.target.id); }); }, { rootMargin: '-15% 0px -70% 0px' });
+    document.querySelectorAll('main section').forEach(function (s) { io.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>

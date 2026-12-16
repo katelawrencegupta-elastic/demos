@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Observability for AI: see what your LLMs are doing, costing and getting wrong</title>
+<meta name="claude:search" content="A customer-facing overview of an Elastic observability demo for generative AI. It follows a fictional outdoor retailer through six steps: usage and cost dashboards, alerts, request tracing, agent audit trails, guardrail checks and account audit logs, each with a plain-language summary.">
+<style>
+:root {
+  --paper: #f5f7fa; --card: #ffffff; --ink: #14202e; --muted: #56677a; --line: #dbe2ea;
+  --accent: #0b64dd; --accent-soft: #e3edfc; --good: #0d7a55; --good-soft: #dff3ea;
+  --warn: #a45a07; --warn-soft: #fbeedb; --hero: #0f2a4a; --hero-ink: #eaf1fb;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #0e1722; --card: #152231; --ink: #e6edf5; --muted: #98a9bb; --line: #27394c;
+    --accent: #6aa8ff; --accent-soft: #14305a; --good: #4fd1a0; --good-soft: #10382d;
+    --warn: #f0a85a; --warn-soft: #3a2a14; --hero: #0b1c33; --hero-ink: #eaf1fb; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 var(--sans); }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 22px; }
+
+/* hero */
+.hero { background: var(--hero); color: var(--hero-ink); padding: 56px 0 48px; }
+.hero .eyebrow { font: 600 13px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #8fb8f5; margin: 0 0 14px; }
+.hero h1 { font-size: clamp(32px, 5.4vw, 52px); line-height: 1.08; letter-spacing: -.02em; margin: 0 0 18px; text-wrap: balance; max-width: 20ch; }
+.hero p { font-size: 20px; max-width: 58ch; margin: 0 0 10px; color: #c9d8ec; }
+
+/* sticky step bar */
+.bar { position: sticky; top: 0; z-index: 5; background: var(--card); border-bottom: 1px solid var(--line); }
+.bar ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; overflow-x: auto; }
+.bar a { display: block; padding: 12px 12px; font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: none; white-space: nowrap; border-bottom: 3px solid transparent; }
+.bar a:hover, .bar a.on { color: var(--ink); border-bottom-color: var(--accent); }
+
+h2 { font-size: 30px; line-height: 1.15; letter-spacing: -.01em; margin: 0 0 8px; text-wrap: balance; }
+h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 22px 0 8px; }
+p { margin: 0 0 12px; max-width: 66ch; }
+.lead { font-size: 19px; color: var(--muted); }
+
+/* at a glance */
+.glance { padding: 44px 0 8px; }
+.glance-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin-top: 18px; }
+.gcard { display: grid; grid-template-columns: 38px 1fr; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; text-decoration: none; color: inherit; }
+.gcard:hover { border-color: var(--accent); }
+.gcard .num { width: 34px; height: 34px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 700; }
+.gcard b { display: block; margin-bottom: 2px; }
+.gcard span { color: var(--muted); font-size: 15px; line-height: 1.45; }
+
+/* steps */
+.step { padding: 52px 0 6px; border-top: 1px solid var(--line); margin-top: 48px; }
+.step-head { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+.badge { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 20px; font-weight: 700; }
+.q { color: var(--muted); font-size: 15px; margin: 0; }
+.summary { background: var(--accent-soft); border-radius: 14px; padding: 16px 20px; margin: 14px 0 18px; max-width: 72ch; }
+.summary b { display: block; font: 700 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+.summary p { margin: 0; font-size: 18px; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+.card h4 { margin: 0 0 6px; font-size: 16px; }
+.card p, .card ul { margin: 0; font-size: 15.5px; color: var(--muted); }
+.card ul { padding-left: 18px; } .card li { margin-bottom: 4px; }
+.value { border-left: 4px solid var(--good); background: var(--good-soft); border-radius: 0 12px 12px 0; padding: 12px 16px; margin: 16px 0 6px; max-width: 72ch; }
+.value b { color: var(--good); }
+
+/* mock screens */
+.screen { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin: 14px 0; }
+.screen .tb { display: flex; gap: 6px; padding: 9px 12px; border-bottom: 1px solid var(--line); background: var(--paper); align-items: center; }
+.screen .tb i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.screen .tb span { margin-left: 8px; font: 500 12px var(--mono); color: var(--muted); }
+.screen .body { padding: 16px; }
+.bars { display: grid; gap: 8px; }
+.bars div { display: grid; grid-template-columns: 170px 1fr 70px; gap: 10px; align-items: center; font-size: 14px; }
+.bars .t { height: 14px; background: var(--paper); border-radius: 7px; overflow: hidden; }
+.bars .t i { display: block; height: 100%; background: var(--accent); border-radius: 7px; }
+.bars .v { text-align: right; font: 500 13px var(--mono); color: var(--muted); }
+.mt { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.mt th { text-align: left; font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: 6px 10px; border-bottom: 1px solid var(--line); }
+.mt td { padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.mt tr:last-child td { border-bottom: 0; }
+.tag { display: inline-block; font: 600 12px var(--mono); padding: 2px 9px; border-radius: 99px; }
+.tag.ok { background: var(--good-soft); color: var(--good); }
+.tag.bad { background: var(--warn-soft); color: var(--warn); }
+.alert { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; font-size: 15px; }
+.alert .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--warn); margin-top: 6px; }
+.alert small { display: block; color: var(--muted); }
+.spans { font: 400 13.5px/1.9 var(--mono); }
+.spans div { display: grid; grid-template-columns: 1fr 90px; border-bottom: 1px dashed var(--line); }
+.spans .i1 { padding-left: 18px; } .spans .i2 { padding-left: 36px; }
+.spans em { font-style: normal; color: var(--muted); text-align: right; }
+
+.honest { background: var(--warn-soft); border-left: 4px solid var(--warn); border-radius: 0 12px 12px 0; padding: 14px 18px; margin: 40px 0 0; max-width: 78ch; }
+.honest b { color: var(--warn); }
+footer { color: var(--muted); font-size: 14px; padding: 40px 0 56px; }
+@media (max-width: 600px) { .bars div { grid-template-columns: 110px 1fr 56px; } .spans div { grid-template-columns: 1fr 66px; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Elastic Observability for AI</p>
+    <h1>Know what your AI is doing, what it costs, and whether it is safe</h1>
+    <p>Teams now run language models across several providers, apps and agents. This walkthrough follows one retailer's platform team as they answer the questions that come up in the first month of running AI in production.</p>
+  </div>
+</header>
+
+<nav class="bar" aria-label="Steps">
+  <div class="wrap"><ul id="nav">
+    <li><a href="#glance">At a glance</a></li>
+    <li><a href="#s1">1 · Usage and cost</a></li>
+    <li><a href="#s2">2 · Early warnings</a></li>
+    <li><a href="#s3">3 · One request</a></li>
+    <li><a href="#s4">4 · Agent audit</a></li>
+    <li><a href="#s5">5 · Guardrails</a></li>
+    <li><a href="#s6">6 · Who did what</a></li>
+  </ul></div>
+</nav>
+
+<main class="wrap">
+
+<section class="glance" id="glance">
+  <h2>The six steps at a glance</h2>
+  <p class="lead">Aurora Outfitters, a fictional outdoor retailer, runs a customer support assistant, a marketing team using generative AI, and an internal operations agent. Each step below answers one question their platform team asks.</p>
+  <div class="glance-grid">
+    <a class="gcard" href="#s1"><div class="num">1</div><div><b>See usage and cost</b><span>One set of ready-made dashboards for Amazon Bedrock, OpenAI and Anthropic. No code changes.</span></div></a>
+    <a class="gcard" href="#s2"><div class="num">2</div><div><b>Get warned early</b><span>Alerts fire when a model is close to its rate limit or spend passes 80% of budget.</span></div></a>
+    <a class="gcard" href="#s3"><div class="num">3</div><div><b>Follow one request</b><span>Open the trace of a slow or failed request and see the model, tokens and failing step.</span></div></a>
+    <a class="gcard" href="#s4"><div class="num">4</div><div><b>Audit an AI agent</b><span>Ask an agent a question, then see every tool it called and every model it used.</span></div></a>
+    <a class="gcard" href="#s5"><div class="num">5</div><div><b>Check the guardrails</b><span>Find which safety guardrail blocked a bad request and which only noticed it.</span></div></a>
+    <a class="gcard" href="#s6"><div class="num">6</div><div><b>Know who did what</b><span>Review account activity and spot a suspicious sign-in followed by new API keys.</span></div></a>
+  </div>
+</section>
+
+<!-- 1 -->
+<section class="step" id="s1">
+  <div class="step-head"><div class="badge">1</div><div><h2>See usage and cost in one place</h2><p class="q">"Is our AI platform healthy, and what is it costing us?"</p></div></div>
+  <div class="summary"><b>In plain terms</b><p>Turn on the Amazon Bedrock, OpenAI and Anthropic integrations and dashboards appear on their own. Requests, tokens, errors, response times and spend are all there, side by side.</p></div>
+  <div class="cols">
+    <div class="card"><h4>Amazon Bedrock</h4><ul><li>Requests, tokens and latency by model</li><li>Errors by type and throttled requests</li><li>Time to first response against total response time</li><li>Images generated</li></ul></div>
+    <div class="card"><h4>OpenAI</h4><ul><li>Requests and tokens by project and model</li><li>Image generation, speech and transcription volumes</li><li>Rate limits per project</li></ul></div>
+    <div class="card"><h4>Anthropic</h4><ul><li>Tokens by workspace and model</li><li>How much input is served from cache</li><li>Spend by workspace, model and region</li></ul></div>
+  </div>
+  <div class="screen" role="img" aria-label="Illustration of a spend by workspace chart">
+    <div class="tb"><i></i><i></i><i></i><span>Anthropic · spend by workspace (illustration)</span></div>
+    <div class="body"><div class="bars">
+      <div><span>Support (prod)</span><span class="t"><i style="width:62%"></i></span><span class="v">largest</span></div>
+      <div><span>Support (staging)</span><span class="t"><i style="width:34%"></i></span><span class="v">mid</span></div>
+      <div><span>Data science</span><span class="t"><i style="width:22%"></i></span><span class="v">small</span></div>
+    </div></div>
+  </div>
+  <div class="value"><b>Why it matters:</b> finance, platform and security teams look at the same numbers, and a new provider needs no custom reporting.</div>
+</section>
+
+<!-- 2 -->
+<section class="step" id="s2">
+  <div class="step-head"><div class="badge">2</div><div><h2>Get warned before the bill or the error arrives</h2><p class="q">"Will we be throttled, or blow the budget?"</p></div></div>
+  <div class="summary"><b>In plain terms</b><p>Alert rules watch two things. One is a model getting close to its token-per-minute limit, which would start returning "too many requests" errors. The other is monthly spend reaching 80% of budget. Your team hears about both while there is still time to act.</p></div>
+  <div class="screen" aria-label="Illustration of two alerts">
+    <div class="tb"><i></i><i></i><i></i><span>Alerts (illustration)</span></div>
+    <div class="body">
+      <div class="alert"><span class="dot"></span><div><b>OpenAI rate-limit headroom is low</b><small>Marketing project, gpt-4o: about 92% of its tokens-per-minute limit</small></div></div>
+      <div class="alert"><span class="dot"></span><div><b>Anthropic monthly spend passed 80% of budget</b><small>A runaway evaluation job in the staging workspace used the most expensive model</small></div></div>
+    </div>
+  </div>
+  <div class="value"><b>Why it matters:</b> you learn about a runaway job or a traffic spike from an alert, not from a customer complaint or an invoice.</div>
+</section>
+
+<!-- 3 -->
+<section class="step" id="s3">
+  <div class="step-head"><div class="badge">3</div><div><h2>Follow a single request from start to finish</h2><p class="q">"Why was this one request slow, expensive or failing?"</p></div></div>
+  <div class="summary"><b>In plain terms</b><p>Every customer question the support assistant handles is recorded as a trace: a timeline of each step it took. You can tell whether the delay came from the model, from a long prompt, or from a system it depends on, such as an order database.</p></div>
+  <div class="screen" role="img" aria-label="Illustration of a trace timeline">
+    <div class="tb"><i></i><i></i><i></i><span>Trace · aurora-support-assistant (illustration)</span></div>
+    <div class="body spans">
+      <div><span>handle_support_request</span><em>total</em></div>
+      <div class="i1"><span>execute_tool lookup_order</span><em>tool call</em></div>
+      <div class="i1"><span>chat claude-sonnet-4-5</span><em>model call</em></div>
+      <div class="i2"><span>model, token counts, finish reason, prompt and reply</span><em>details</em></div>
+    </div>
+  </div>
+  <div class="cols">
+    <div class="card"><h4>What you can read</h4><p>Which model answered, how many tokens it used, how long each step took, and the exact prompt and reply.</p></div>
+    <div class="card"><h4>What you can group by</h4><p>Errors by cause, such as database time-outs or rate-limit responses, and slowest calls per model.</p></div>
+  </div>
+  <div class="value"><b>Why it matters:</b> instead of guessing, you see the cost and the cause of a single bad experience next to each other. It uses standard OpenTelemetry, so your own apps can send the same data.</div>
+</section>
+
+<!-- 4 -->
+<section class="step" id="s4">
+  <div class="step-head"><div class="badge">4</div><div><h2>Audit what an AI agent actually did</h2><p class="q">"How did the agent reach that answer?"</p></div></div>
+  <div class="summary"><b>In plain terms</b><p>The platform team has an assistant, built in Elastic Agent Builder, that answers questions about guardrails and spend. Ask it one, then look up the record of that very run: which tools it called, which models it used, whether anything failed and how many tokens it spent.</p></div>
+  <div class="screen">
+    <div class="tb"><i></i><i></i><i></i><span>Agent run record (illustration)</span></div>
+    <div class="body"><table class="mt">
+      <thead><tr><th>Step</th><th>What happened</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Model reads the question and picks tools</td><td><span class="tag ok">ok</span></td></tr>
+        <tr><td>2</td><td>Tool: guardrail outcomes, last 24 hours</td><td><span class="tag ok">ok</span></td></tr>
+        <tr><td>3</td><td>Tool: month-to-date Anthropic spend</td><td><span class="tag ok">ok</span></td></tr>
+        <tr><td>4</td><td>Model writes the answer from the tool results</td><td><span class="tag ok">ok</span></td></tr>
+      </tbody></table></div>
+  </div>
+  <div class="value"><b>Why it matters:</b> when an agent recommends something, a reviewer can see what it looked at and what it spent. That record is the starting point for an AI audit trail.</div>
+</section>
+
+<!-- 5 -->
+<section class="step" id="s5">
+  <div class="step-head"><div class="badge">5</div><div><h2>Check that guardrails are working, not just present</h2><p class="q">"Did the guardrails stop the bad request?"</p></div></div>
+  <div class="summary"><b>In plain terms</b><p>Amazon Bedrock Guardrails can block prompt-injection attempts and hide sensitive data such as card numbers. Aurora has two guardrails. One blocks. The other, used in an HR pilot, was set to detect only: it notices a Social Security number and lets the request through anyway. The dashboard and the agent make that gap easy to see.</p></div>
+  <div class="screen">
+    <div class="tb"><i></i><i></i><i></i><span>Guardrail outcomes (illustration)</span></div>
+    <div class="body"><table class="mt">
+      <thead><tr><th>Guardrail</th><th>What it saw</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td>gr-support-prod</td><td>Prompt injection, off-topic requests, card numbers</td><td><span class="tag ok">blocked or masked</span></td></tr>
+        <tr><td>gr-hr-pilot</td><td>Social Security and card numbers</td><td><span class="tag bad">detected, not blocked</span></td></tr>
+      </tbody></table></div>
+  </div>
+  <div class="cols">
+    <div class="card"><h4>Input and output</h4><p>Dashboards separate what was checked on the way in from what was checked on the way out, by policy type.</p></div>
+    <div class="card"><h4>A rule for the gap</h4><p>A compliance rule raises an alert whenever a violation is detected but not blocked.</p></div>
+  </div>
+  <div class="value"><b>Why it matters:</b> having a guardrail is not the same as having it enforce. This shows which one protects you and which one only watches.</div>
+</section>
+
+<!-- 6 -->
+<section class="step" id="s6">
+  <div class="step-head"><div class="badge">6</div><div><h2>Know who did what in your AI accounts</h2><p class="q">"Has anyone made changes we did not expect?"</p></div></div>
+  <div class="summary"><b>In plain terms</b><p>The OpenAI audit log records sign-ins, new API keys, project and rate-limit changes and more. The dashboard shows activity by person, country and address. In this example, a burst of failed sign-ins from an unfamiliar country is followed by a successful sign-in and two new API keys. That pattern is worth a look.</p></div>
+  <div class="screen">
+    <div class="tb"><i></i><i></i><i></i><span>Account activity from one address (illustration)</span></div>
+    <div class="body"><table class="mt">
+      <thead><tr><th>Event</th><th>Count</th><th>Country</th></tr></thead>
+      <tbody>
+        <tr><td>Failed sign-in</td><td>14</td><td>Romania</td></tr>
+        <tr><td>Successful sign-in</td><td>1</td><td>Romania</td></tr>
+        <tr><td>API key created</td><td>2</td><td>Romania</td></tr>
+      </tbody></table></div>
+  </div>
+  <div class="value"><b>Why it matters:</b> API keys can spend money and read data. Seeing who created them, from where, and right after what, lets security teams react quickly.</div>
+</section>
+
+<div class="honest"><b>About the data in this demo.</b> The company, the users and the numbers are made up. Cloud-provider data is generated in the same format the real services send, so the dashboards and alert rules behave as they would on your accounts. The support app and the agent in steps 3 and 4 are real. The screens above are simplified illustrations, not screenshots.</div>
+
+<footer>Built on Elastic Observability and Elastic Agent Builder. Ask your Elastic team for a live walkthrough on your own data.</footer>
+</main>
+
+<script>
+(function () {
+  var links = [].slice.call(document.querySelectorAll('#nav a'));
+  var map = {};
+  links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  if (!('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (e.isIntersecting) { links.forEach(function (a) { a.classList.remove('on'); }); var a = map[e.target.id]; if (a) a.classList.add('on'); }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  Object.keys(map).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+})();
+</script>
+</body>
+</html>
