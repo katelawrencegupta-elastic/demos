@@ -9,6 +9,18 @@ BEDROCK_MODELS = {
     "us.anthropic.claude-haiku-4-5-20251001-v1:0": (0.60, (500, 1600), (120, 420), (700, 1800)),
     "us.anthropic.claude-sonnet-4-5-20250929-v1:0": (0.40, (900, 3200), (250, 900), (1600, 4200)),
 }
+# Image models: metrics only (output_image_count), shown on the "Output: Generated images" panels.
+# model id: (share of the hourly image-generation volume, latency ms (lo, hi))
+BEDROCK_IMAGE_MODELS = {
+    "amazon.nova-canvas-v1:0": (0.65, (4500, 9000)),
+    "amazon.titan-image-generator-v2:0": (0.35, (3500, 7500)),
+}
+# Streaming (InvokeModelWithResponseStream) share of extra traffic, logged with first-byte + total latency.
+# model id: (fraction of the first-byte latency relative to total latency (lo, hi))
+BEDROCK_STREAM_TTFB = {
+    "us.anthropic.claude-haiku-4-5-20251001-v1:0": (0.18, 0.32),
+    "us.anthropic.claude-sonnet-4-5-20250929-v1:0": (0.30, 0.48),
+}
 # role -> (guardrail id, enforcing?)
 BEDROCK_CALLERS = {
     "aurora-support-assistant": ("gr-support-prod", True),

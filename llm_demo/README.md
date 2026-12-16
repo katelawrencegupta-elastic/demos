@@ -52,7 +52,7 @@ python3 05_trigger.py injection         # 16 blocked prompt-injection attempts -
 | | |
 |---|---|
 | `scenario.py` | the fictional company, models, limits and budget (shared by generator and trigger) |
-| `02_generate_data.py` | synthetic backfill; Bedrock metrics are derived from the same simulated requests as the logs |
+| `02_generate_data.py` | synthetic backfill; Bedrock metrics are derived from the same simulated requests as the logs. Also fills the *[Amazon Bedrock] Overview* panels for error rate by type, throttles by model, generated images (Nova Canvas / Titan Image metrics) and initial vs final response time (streaming invocation logs) |
 | `app/support_assistant.py` | instrumented app. `--backend connector` (default, real Claude, no key), `anthropic` (needs `ANTHROPIC_API_KEY`), `mock` |
 | `queries/*.esql` | the ES|QL shown on screen (all verified to run) |
 

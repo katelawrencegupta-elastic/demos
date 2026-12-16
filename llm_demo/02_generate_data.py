@@ -3,6 +3,7 @@
   logs-aws_bedrock.invocation-default      raw Bedrock invocation logs (the ingest pipeline parses them)
   metrics-aws_bedrock.runtime-default      CloudWatch-style runtime metrics (derived from the same requests)
   metrics-aws_bedrock.guardrails-default   guardrail metrics (derived from the same requests)
+  (Bedrock Overview extras: error/throttle metrics, image-model metrics, streaming logs with first-byte vs total latency)
   logs-openai.{completions,rate_limits}-default
   metrics-anthropic_metrics.{usage,cost,rate_limit}-default
 
@@ -168,6 +169,103 @@ def cw_envelope(ts, dataset, ns_name):
             "aws": {"cloudwatch": {"namespace": ns_name}}}
 
 
+# --- extra Bedrock panels: errors, throttles, images, first-byte vs total latency -----------------
+# A separate RNG keeps the main request stream (and every other demo number) identical to before.
+srng = random.Random(2026)
+
+
+def runtime_errors(bucket, model, n_invocations):
+    """Client errors (4xx: validation / access denied), server errors (5xx) and throttles (429) for one 5m bucket.
+    Sonnet runs closer to its quota, so it is throttled more; it also has a throttling burst yesterday afternoon."""
+    sonnet = "sonnet" in model
+    throttle_p = 0.04 if sonnet else 0.012
+    server_p = 0.012 if sonnet else 0.008
+    client_p = 0.03
+    age = NOW - bucket
+    if sonnet and timedelta(hours=20) <= age <= timedelta(hours=23):
+        throttle_p = 0.35                                  # quota burst: ~10x normal
+    if timedelta(hours=40) <= age <= timedelta(hours=41):   # brief regional 5xx blip
+        server_p = 0.25
+
+    def draw(p):
+        mean = n_invocations * p
+        return max(0, int(round(srng.gauss(mean, mean ** 0.5)))) if mean > 0.4 else int(srng.random() < mean)
+    return {"invocation_client_errors": draw(client_p), "invocation_server_errors": draw(server_p),
+            "invocation_throttles": draw(throttle_p)}
+
+
+def image_metrics(rng_, agent, envelope):
+    """Image-generation runtime metrics (Nova Canvas / Titan Image). No quality / image_size dimensions, which is
+    what the 'Output: Generated images' panels filter on."""
+    docs = []
+    t = START
+    while t < NOW:
+        for model, (share, lat) in BEDROCK_IMAGE_MODELS.items():
+            hour_rate = 14 * share * diurnal(t)
+            for b in range(12):
+                bt = t + timedelta(minutes=5 * b)
+                if bt >= NOW:
+                    break
+                n = max(0, int(rng_.gauss(hour_rate / 12, (hour_rate / 12) ** 0.5)))
+                if not n:
+                    continue
+                imgs = n * rng_.choice([1, 1, 1, 2, 4])
+                e = envelope(bt, "aws_bedrock.runtime", "AWS/Bedrock")
+                e["agent"] = agent
+                e["aws_bedrock"] = {"runtime": {"model_id": model, "invocations": n, "output_image_count": imgs,
+                                                "invocation_client_errors": int(rng_.random() < 0.04),
+                                                "invocation_throttles": int(rng_.random() < 0.02),
+                                                "invocation_latency": rng_.randint(*lat)}}
+                docs.append(("metrics-aws_bedrock.runtime-default", e))
+        t += timedelta(hours=1)
+    return docs
+
+
+def streaming_logs(rng_):
+    """InvokeModelWithResponseStream invocation logs (a list of SSE chunks, the last carrying
+    amazon-bedrock-invocationMetrics). The integration's pipeline turns these into gen_ai.performance.start_response_time
+    (first byte) and gen_ai.performance.response_time (total), which the response-time panels chart.
+    Sonnet degrades for ~2h yesterday (first byte takes a larger share of the total)."""
+    docs = []
+    t = START
+    while t < NOW:
+        n = max(0, int(rng_.gauss(22 * diurnal(t), (22 * diurnal(t)) ** 0.5)))
+        for _ in range(n):
+            ts = t + timedelta(seconds=rng_.randint(0, 3599))
+            if ts > NOW:
+                continue
+            model = rng_.choices(list(BEDROCK_MODELS), weights=[v[0] for v in BEDROCK_MODELS.values()])[0]
+            _, in_rng, out_rng, lat_rng = BEDROCK_MODELS[model]
+            total = rng_.randint(*lat_rng)
+            lo, hi = BEDROCK_STREAM_TTFB[model]
+            ttfb_frac = rng_.uniform(lo, hi)
+            if "sonnet" in model and timedelta(hours=26) <= NOW - ts <= timedelta(hours=28):
+                total = int(total * 1.8)
+                ttfb_frac = rng_.uniform(0.55, 0.75)
+            ttfb = int(total * ttfb_frac)
+            in_tok, out_tok = rng_.randint(*in_rng), rng_.randint(*out_rng)
+            q, a = rng_.choice(OK_QA)
+            nn = rng_.randint(100000, 999999)
+            chunks = [
+                {"type": "message_start", "message": {"id": "msg_" + uuid.UUID(int=rng_.getrandbits(128)).hex[:24],
+                                                      "type": "message", "role": "assistant", "model": model,
+                                                      "usage": {"input_tokens": in_tok, "output_tokens": 1}}},
+                {"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}},
+                {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": a.format(n=nn)}},
+                {"type": "content_block_stop", "index": 0},
+                {"type": "message_delta", "delta": {"stop_reason": "end_turn"}, "usage": {"output_tokens": out_tok}},
+                {"type": "message_stop", "amazon-bedrock-invocationMetrics": {
+                    "inputTokenCount": in_tok, "outputTokenCount": out_tok,
+                    "invocationLatency": total, "firstByteLatency": ttfb}},
+            ]
+            docs.append(("logs-aws_bedrock.invocation-default", {
+                "@timestamp": iso(ts), "message": json.dumps(chunks),
+                "data_stream": {"type": "logs", "dataset": "aws_bedrock.invocation", "namespace": "default"},
+                "event": {"dataset": "aws_bedrock.invocation"}}))
+        t += timedelta(hours=1)
+    return docs
+
+
 def generate_bedrock():
     reqs = []
     t = START
@@ -196,7 +294,10 @@ def generate_bedrock():
                                         "input_token_count": sum(r["in_tok"] for r in rs),
                                         "output_token_count": sum(r["out_tok"] for r in rs),
                                         "invocation_latency": int(sum(r["latency"] for r in rs) / len(rs))}}
+        e["aws_bedrock"]["runtime"].update(runtime_errors(b, model, len(rs)))
         docs.append(("metrics-aws_bedrock.runtime-default", e))
+    docs += image_metrics(srng, agent, cw_envelope)
+    docs += streaming_logs(srng)
     policy_of = {"attack": "ContentPolicy", "pii": "SensitiveInformationPolicy", "denied": "TopicPolicy"}
     for (b, gid), rs in sorted(by_gid.items()):
         base = {"guardrail_arn": GUARDRAIL_ARN(gid), "guardrail_version": "1", "operation": "ApplyGuardrail"}
