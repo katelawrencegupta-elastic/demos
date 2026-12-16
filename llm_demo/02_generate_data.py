@@ -511,7 +511,7 @@ AUDIT_PROJECTS = [("proj_aurora_support", "Aurora Support"), ("proj_aurora_marke
 AUDIT_EVENTS = [("login.succeeded", 0.20), ("logout.succeeded", 0.12), ("api_key.created", 0.07), ("api_key.updated", 0.05),
                 ("api_key.deleted", 0.04), ("project.updated", 0.06), ("rate_limit.updated", 0.08), ("service_account.created", 0.03),
                 ("invite.sent", 0.04), ("user.updated", 0.05), ("role.assignment.created", 0.04), ("project.created", 0.02),
-                ("organization.updated", 0.02), ("login.failed", 0.08), ("certificate.created", 0.02), ("user.added", 0.03), ("user.deleted", 0.01)]
+                ("organization.updated", 0.02), ("login.failed", 0.08), ("certificate.created", 0.02), ("user.added", 0.03), ("user.deleted", 0.01), ("role.assignment.deleted", 0.02)]
 
 
 def audit_doc(ts, etype, uid, site, project, agent_ix, actor_type="session"):
@@ -537,6 +537,11 @@ def audit_doc(ts, etype, uid, site, project, agent_ix, actor_type="session"):
         payload["changes_requested"] = {"max_tokens_per_1_minute": arng.choice([400000, 600000, 2000000])}
     elif etype in ("project.updated", "organization.updated", "user.updated", "api_key.updated"):
         payload["changes_requested"] = {"title": "Aurora " + arng.choice(["Support", "Marketing", "Data"])}
+    if etype.startswith("role.assignment."):   # the dashboard's Resource Type / Principal Type filters read these
+        payload.update({"principal_id": arng.choice(list(AUDIT_USERS)), "principal_type": arng.choice(["user", "user", "group"]),
+                        "resource_id": project[0], "resource_type": arng.choice(["project", "project", "organization"])})
+        payload.pop("id", None)
+    row["object"] = "organization.audit_log"
     row[etype] = payload
     return ("logs-openai.audit-default", {
         "@timestamp": iso(ts), "message": json.dumps(row),
@@ -551,7 +556,7 @@ def generate_openai_audit():
     t = START.replace(minute=0)
     while t < NOW:
         d = diurnal(t)
-        for _ in range(max(0, int(arng.gauss(7 * d, (7 * d) ** 0.5)))):
+        for _ in range(max(0, int(arng.gauss(14 * d, (14 * d) ** 0.5)))):
             ts = t + timedelta(seconds=arng.randint(0, 3599))
             if ts > NOW:
                 continue
