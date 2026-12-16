@@ -41,6 +41,7 @@ ES|QL: [queries/tracing.esql](queries/tracing.esql).
 
 **4. Agent audit (5 min)**. Agent Builder > *LLM Ops Analyst*. Ask: *"Are any of our guardrails letting violations through, and how is our Anthropic spend tracking against budget?"*
 Then audit that very run: [queries/agent_builder_audit.esql](queries/agent_builder_audit.esql). Every agent run is auto-traced: spans, model calls, tool calls, failures, tokens.
+Or do both in one command: `python3 06_audit_agent.py` asks the question, then prints the run table and a step-by-step replay of that run (it links the run to its spans through the conversation's `trace_id`).
 
 **5. Guardrails (3 min)**. *[Amazon Bedrock] Guardrails* dashboard, then ask the agent about `gr-hr-pilot`.
 Story: `gr-support-prod` enforces (BLOCKED / ANONYMIZED); `gr-hr-pilot` is detect-only (`NONE`), so it sees SSNs/cards and lets them through. The rule *Guardrail detected a violation but did not block it* is active.
@@ -53,6 +54,7 @@ python3 05_trigger.py injection         # 16 blocked prompt-injection attempts -
 |---|---|
 | `scenario.py` | the fictional company, models, limits and budget (shared by generator and trigger) |
 | `02_generate_data.py` | synthetic backfill; Bedrock metrics are derived from the same simulated requests as the logs. Also fills the *[Amazon Bedrock] Overview* panels for error rate by type, throttles by model, generated images (Nova Canvas / Titan Image metrics) and initial vs final response time (streaming invocation logs) |
+| `06_audit_agent.py` | section 4 as a script: asks the agent the demo question, then prints the audit table and a replay of that run |
 | `app/support_assistant.py` | instrumented app. `--backend connector` (default, real Claude, no key), `anthropic` (needs `ANTHROPIC_API_KEY`), `mock` |
 | `queries/*.esql` | the ES|QL shown on screen (all verified to run) |
 
