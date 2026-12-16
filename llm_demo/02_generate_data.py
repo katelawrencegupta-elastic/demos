@@ -453,6 +453,17 @@ def anthropic_hour_tokens(t, ws, model):
     return int(base * d * rng.uniform(0.85, 1.15))
 
 
+geo_rng = random.Random(77)   # separate RNG: leaves every existing number unchanged
+GEO_WEIGHTS = {"wrkspc_aurora_support_prod": {"us": 0.8, "global": 0.2},
+               "wrkspc_aurora_support_staging": {"us": 1.0},
+               "wrkspc_aurora_data_science": {"global": 0.55, "us": 0.45}}
+
+
+def pick_geo(ws):
+    w = GEO_WEIGHTS[ws]
+    return geo_rng.choices(list(w), weights=list(w.values()))[0]
+
+
 def price_cents(model, uncached, cache_read, cache_write, out):
     _, pin, pout = ANTHROPIC_MODELS[model]
     usd = (uncached * pin + cache_read * pin * 0.1 + cache_write * pin * 1.25 + out * pout) / 1e6
@@ -473,19 +484,20 @@ def generate_anthropic():
                 cache_write = int(tot * 0.04)
                 out = int(tot * 0.12)
                 uncached = tot - cache_read - cache_write - out
+                geo = pick_geo(ws)
                 docs.append(("metrics-anthropic_metrics.usage-default", {
                     "@timestamp": iso(t),
                     "data_stream": {"type": "metrics", "dataset": "anthropic_metrics.usage", "namespace": "default"},
                     "event": {"dataset": "anthropic_metrics.usage"},
                     "anthropic": {"usage": {"bucket_start_time": iso(t), "bucket_end_time": iso(t + timedelta(hours=1)),
-                                            "workspace_id": ws, "model": model, "service_tier": "standard",
+                                            "workspace_id": ws, "model": model, "inference_geo": geo, "service_tier": "standard",
                                             "uncached_input_tokens": uncached, "cached_input_tokens": cache_read,
                                             "cache_creation_input_tokens": cache_write, "output_tokens": out}},
                     "tags": ["forwarded"]}))
                 day = t.replace(hour=0)
-                cost[(day, ws, model)] = cost.get((day, ws, model), 0) + price_cents(model, uncached, cache_read, cache_write, out)
+                cost[(day, ws, model, geo)] = cost.get((day, ws, model, geo), 0) + price_cents(model, uncached, cache_read, cache_write, out)
         t += timedelta(hours=1)
-    for (day, ws, model), cents in sorted(cost.items()):
+    for (day, ws, model, geo), cents in sorted(cost.items()):
         name = ANTHROPIC_MODELS[model][0]
         docs.append(("metrics-anthropic_metrics.cost-default", {
             "@timestamp": iso(day),
@@ -493,6 +505,7 @@ def generate_anthropic():
             "event": {"dataset": "anthropic_metrics.cost"},
             "anthropic": {"cost": {"amount": round(cents, 2), "currency": "USD", "bucket_start_time": iso(day),
                                    "bucket_end_time": iso(day + timedelta(days=1)), "workspace_id": ws,
+                                   "model": model, "inference_geo": geo,
                                    "description": f"{name} Usage"}},
             "tags": ["forwarded"]}))
     # rate-limit configuration (hourly)
